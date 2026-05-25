@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>צ'אנס טראקר</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--bg:#0d0d14;--surface:#161622;--surface2:#1e1e2e;--border:#2e2e45;--accent:#e8c84a;--accent2:#5ab4ff;--red:#ff5555;--green:#50fa7b;--text:#f0f0f8;--text2:#7777aa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
+header{background:var(--surface);border-bottom:2px solid var(--accent);padding:8px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
+header h1{font-size:1.3rem;font-weight:900;color:var(--accent);}
+.count-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:.75rem;color:var(--text2);font-family:monospace;}
+.tabs{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:7px 13px;border-radius:6px;border:1px solid transparent;cursor:pointer;font-family:'Heebo',sans-serif;font-size:.82rem;font-weight:600;background:transparent;color:var(--text2);transition:all .15s;}
+.tab.active{background:var(--accent);color:#000;}
+.tab:hover:not(.active){background:var(--surface2);color:var(--text);}
+.container{max-width:1100px;margin:0 auto;padding:20px;}
+.page{display:none;}.page.active{display:block;}
+.mini-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:36px;height:48px;background:#fff;border-radius:5px;font-weight:700;font-size:.78rem;line-height:1;gap:1px;box-shadow:0 2px 5px rgba(0,0,0,.5);color:#111;flex-shrink:0;}
+.mini-card .ss{font-size:.9rem;}
+.mini-card.r .ss{color:#cc0000;}
+.mini-card.b .ss{color:#111;}
+.mini-card.matched{outline:2.5px solid var(--accent);outline-offset:1px;box-shadow:0 0 8px rgba(232,200,74,.5);}
+.mini-card.empty{background:var(--surface2);border:1px dashed var(--border);box-shadow:none;}
+.block-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px;}
+.block-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;transition:border-color .2s;}
+.block-card:hover{border-color:var(--accent);}
+.block-card.m3{border-color:rgba(232,200,74,.4);}
+.block-card.m4{border-color:var(--green);}
+.block-header{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.dnum{background:var(--accent);color:#000;font-family:monospace;font-weight:700;font-size:.9rem;padding:2px 8px;border-radius:4px;}
+.ddate{font-size:.75rem;color:var(--text2);}
+.imp-badge{background:rgba(90,180,255,.15);border:1px solid var(--accent2);color:var(--accent2);font-size:.63rem;padding:1px 5px;border-radius:3px;font-family:monospace;}
+.match-badge{font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:700;font-family:monospace;}
+.res-color-0{--rc:#e8c84a;}.res-color-1{--rc:#5ab4ff;}.res-color-2{--rc:#50fa7b;}.res-color-3{--rc:#ff79c6;}.res-color-4{--rc:#ffb86c;}.res-color-5{--rc:#bd93f9;}
+.mini-card.wrong{outline:2.5px solid #ff5555;outline-offset:1px;box-shadow:0 0 8px rgba(255,85,85,.5);}
+.ticket-row-hl{border-radius:6px;padding:2px 4px;background:color-mix(in srgb, var(--rc,var(--accent)) 18%, transparent);outline:2px solid var(--rc,var(--accent));}
+.b4{background:var(--green);color:#000;}.b3{background:var(--accent);color:#000;}
+.ticket-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.tnum{font-size:.65rem;color:var(--text2);font-family:monospace;width:14px;text-align:center;flex-shrink:0;}
+.tcards{display:flex;flex-direction:row;gap:3px;direction:ltr;}
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.form-section h3{font-size:.88rem;font-weight:700;color:var(--accent);margin-bottom:12px;}
+.form-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:.72rem;color:var(--text2);}
+input[type="text"],input[type="date"],select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:monospace;font-size:.88rem;padding:7px 10px;outline:none;transition:border-color .15s;}
+input:focus,select:focus{border-color:var(--accent);}
+.c4{display:flex;align-items:center;gap:6px;}
+.sl{font-size:1rem;width:20px;text-align:center;}
+.sl.r{color:#cc3333;}.sl.b{color:#ccc;}
+.cvi{width:48px;text-align:center;text-transform:uppercase;}
+.tform-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:7px;background:var(--surface2);border-radius:7px;}
+.tfnum{font-family:monospace;font-size:.75rem;color:var(--text2);width:20px;text-align:center;flex-shrink:0;}
+.btn{padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-family:'Heebo',sans-serif;font-weight:700;font-size:.83rem;transition:all .15s;}
+.btn-p{background:var(--accent);color:#000;}.btn-p:hover{filter:brightness(1.1);}
+.btn-s{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-s:hover{border-color:var(--accent2);}
+.btn-sm{padding:3px 9px;font-size:.7rem;}
+.btn-d{background:transparent;color:var(--red);border:1px solid var(--red);}
+.filter-row{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.filter-row label{font-size:.78rem;color:var(--text2);}
+.sbox{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Heebo',sans-serif;font-size:.9rem;outline:none;width:100%;max-width:280px;}
+.sbox:focus{border-color:var(--accent);}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:20px;}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.sval{font-size:2rem;font-weight:900;color:var(--accent);font-family:monospace;}
+.slbl{font-size:.72rem;color:var(--text2);margin-top:4px;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.empty-state{text-align:center;color:var(--text2);padding:50px 20px;font-size:.9rem;}
+.compact-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.compact-block{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;transition:border-color .15s;}
+.cb-header{font-size:.62rem;font-family:monospace;color:var(--text2);margin-bottom:4px;display:flex;gap:4px;align-items:center;}
+.cb-dnum{color:var(--accent);font-weight:700;}
+.cb-row{display:flex;gap:2px;margin-bottom:2px;}
+.mini-card-xs{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:24px;height:32px;background:#fff;border-radius:3px;font-weight:700;font-size:.6rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4);flex-shrink:0;}
+.mini-card-xs .ss{font-size:.65rem;}
+.mini-card-xs.r .ss{color:#cc0000;}
+.mini-card-xs.b .ss{color:#111;}
+.mini-card-xs.matched{outline:2px solid var(--accent);outline-offset:1px;}
+.mini-card-xs.wrong{outline:2px solid #ff5555;outline-offset:1px;}
+.mini-card-xs.empty{background:var(--surface2);border:1px dashed var(--border);box-shadow:none;}
+.vt-btn{padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:.78rem;cursor:pointer;font-family:'Heebo',sans-serif;}
+.vt-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.fc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;transition:border-color .2s;}
+.fc-card:hover{border-color:var(--accent);}
+.fc-rank{font-size:1.4rem;font-weight:900;color:var(--accent);font-family:monospace;min-width:32px;}
+.fc-score{font-size:.72rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:2px 10px;font-family:monospace;color:var(--text2);}
+.fc-reason{font-size:.75rem;color:var(--text2);margin-top:4px;padding:6px 10px;background:var(--surface2);border-radius:6px;border-right:3px solid var(--accent);}
+.fc-reason.r1{border-right-color:#e8c84a;}
+.fc-reason.r2{border-right-color:#5ab4ff;}
+.fc-reason.r3{border-right-color:#50fa7b;}
+.fc-ticket{display:flex;gap:3px;align-items:center;}
+.fc-input-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+
+.save-msg{color:var(--green);font-size:.85rem;display:none;}
+.info-box{background:rgba(90,180,255,.06);border:1px solid rgba(90,180,255,.2);border-radius:8px;padding:10px 14px;font-size:.78rem;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.srch-result-group{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:14px;margin-bottom:12px;}
+.srch-result-group .grp-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.highlighted-ticket{background:rgba(232,200,74,.08);border-radius:5px;padding:2px;outline:1px solid var(--accent);}
+</style>
+</head>
+<body>
+<header>
+  <h1>♠ צ'אנס טראקר</h1>
+  <span class="count-badge" id="hcount">טוען...</span>
+  <div class="tabs">
+    <button class="tab" onclick="showPage('page-blocks',this)">בלוקים</button>
+    <button class="tab" onclick="showPage('page-add',this)">+ הוסף</button>
+    <button class="tab active" onclick="showPage('page-search',this)">🔍 חיפוש</button>
+    <button class="tab" onclick="showPage('page-patterns',this)">דפוסים</button>
+    <button class="tab" onclick="showPage('page-stats',this)">סטטיסטיקה</button>
+    <button class="tab" onclick="showPage('page-pattern-search',this)">📊 ניתוח</button>
+    <button class="tab" onclick="showPage('page-date-search',this)">📅 תאריך</button>
+    <button class="tab" onclick="showPage('page-forecast',this)">🔮 תחזית</button>
+  </div>
+</header>
+<div class="container">
+
+<div id="page-blocks" class="page">
+  <div class="filter-row">
+    <input class="sbox" id="fSearch" placeholder="חפש לפי מספר הגרלה..." oninput="renderBlocks()">
+    <label>סינון:</label>
+    <select id="fMatch" onchange="renderBlocks()">
+      <option value="all">הכל</option>
+      <option value="4">4/4</option>
+      <option value="3">3/4</option>
+      <option value="no-result">ללא תוצאה</option>
+    </select>
+    <label>מיון:</label>
+    <select id="fSort" onchange="renderBlocks()">
+      <option value="drawnum">לפי הגרלה</option>
+      <option value="newest">חדש לישן</option>
+      <option value="oldest">ישן לחדש</option>
+    </select>
+  </div>
+  <div id="blocks-container" class="block-grid"></div>
+</div>
+
+<div id="page-add" class="page">
+  <div class="form-section">
+    <h3>📋 פרטי ההגרלה</h3>
+    <div class="form-row">
+      <div class="fg"><label>מספר (2 ספרות)</label><input type="text" id="inp-dn" placeholder="26" maxlength="2" style="width:70px;font-size:1.3rem;font-weight:700;text-align:center"></div>
+      <div class="fg"><label>תאריך</label><input type="date" id="inp-dt"></div>
+      <div class="fg"><label>הערה</label><input type="text" id="inp-nt" placeholder="הערה..." style="width:180px"></div>
+    </div>
+  </div>
+  <div class="form-section">
+    <h3>🃏 טפסים אוטומטיים (2 או 4)</h3>
+    <div class="info-box">סדר: ♠ עלה → ♥ לב → ♦ יהלום → ♣ תלתן &nbsp;|&nbsp; ערכים: 7 8 9 10 J Q K A</div>
+    <div id="ticket-inputs"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-s btn-sm" onclick="setTicketCount(2)">2 טפסים</button>
+      <button class="btn btn-s btn-sm" onclick="setTicketCount(4)">4 טפסים</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn btn-p" onclick="saveBlock()">💾 שמור</button>
+    <button class="btn btn-s" onclick="clearForm()">נקה</button>
+    <span class="save-msg" id="save-msg">✓ נשמר!</span>
+  </div>
+</div>
+
+<div id="page-search" class="page active">
+  <div style="font-size:1rem;font-weight:700;margin-bottom:6px">חיפוש התאמות לתוצאה</div>
+  <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">הזן תוצאת הגרלה – יוצגו כל הזוגות/בלוקים שיש בהם 3/4+ התאמות (ישר והפוך)</div>
+  <div class="form-section">
+    <div class="c4" style="margin-bottom:14px">
+      <span class="sl b">♠</span><input type="text" class="cvi" id="s-sp" placeholder="K" maxlength="2" oninput="this.value=this.value.toUpperCase();if(this.value.length>=2||(['7','8','9','A','J','Q','K'].includes(this.value.toUpperCase())&&this.value.length==1&&this.value!='1'))runSearch()">
+      <span class="sl r">♥</span><input type="text" class="cvi" id="s-he" placeholder="Q" maxlength="2" oninput="this.value=this.value.toUpperCase();if(this.value.length>=2||(['7','8','9','A','J','Q','K'].includes(this.value.toUpperCase())&&this.value.length==1&&this.value!='1'))document.getElementById('s-sp').focus()">
+      <span class="sl r">♦</span><input type="text" class="cvi" id="s-di" placeholder="7" maxlength="2" oninput="this.value=this.value.toUpperCase();if(this.value.length>=2||(['7','8','9','A','J','Q','K'].includes(this.value.toUpperCase())&&this.value.length==1&&this.value!='1'))document.getElementById('s-he').focus()">
+      <span class="sl b">♣</span><input type="text" class="cvi" id="s-cl" placeholder="7" maxlength="2" oninput="this.value=this.value.toUpperCase();if(this.value.length>=2||(['7','8','9','A','J','Q','K'].includes(this.value.toUpperCase())&&this.value.length==1&&this.value!='1'))document.getElementById('s-di').focus()">
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-p" onclick="runSearch()">🔍 חפש</button>
+      <label style="font-size:.8rem;color:var(--text2);display:flex;align-items:center;gap:5px"><input type="checkbox" id="s-rev" checked> כלול הפוך</label>
+      <span id="s-count" style="font-size:.82rem;color:var(--accent);font-weight:700"></span>
+    </div>
+  </div>
+  <div id="search-results"></div>
+</div>
+
+<div id="page-patterns" class="page">
+  <div style="font-size:1rem;font-weight:700;margin-bottom:4px">תצוגה אנכית – זיהוי דפוסים</div>
+  <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">עמודה = סדרה | שורה = טופס | הדגשה צהובה = התאמה</div>
+  <div class="filter-row">
+    <input class="sbox" id="pat-search" placeholder="חפש..." oninput="renderPatterns()" style="max-width:200px">
+    <label style="font-size:.78rem;color:var(--text2);display:flex;align-items:center;gap:5px"><input type="checkbox" id="pat-only-matches" onchange="renderPatterns()"> רק התאמות</label>
+  </div>
+  <div id="patterns-container"></div>
+</div>
+
+<div id="page-stats" class="page">
+  <div id="stats-container"></div>
+</div>
+
+</div>
+
+<div id="page-pattern-search" class="page">
+    <div style="font-size:1rem;font-weight:700;margin-bottom:4px">ניתוח תוצאות אחרונות</div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">הזן עד 6 תוצאות אחרונות – האתר יחפש בלוקים שמתאימים ל-2 תוצאות ומעלה (3/4+ כל תוצאה, אופקי ומאונך)</div>
+    <div class="form-section">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <label style="font-size:.82rem;color:var(--text2)">הזנה ידנית או העלה תמונה:</label>
+        <button class="btn btn-s btn-sm" onclick="triggerImgUpload()">📷 העלה תמונה</button>
+        <input type="file" id="img-upload" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+        <span id="img-status" style="font-size:.78rem;color:var(--accent2)"></span>
+      </div>
+      <div id="multi-result-inputs"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="runMultiSearch()">🔮 נתח</button>
+        <button class="btn btn-s btn-sm" onclick="addResultRow()">+ הוסף תוצאה</button>
+        <span id="ms-count" style="font-size:.82rem;color:var(--accent);font-weight:700"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;display:none" id="ms-view-toggle">
+      <button class="vt-btn active" onclick="setMsView('list',this)">📋 רשימה</button>
+      <button class="vt-btn" onclick="setMsView('compact',this)">⊞ קומפקטי</button>
+    </div>
+    <div id="multi-search-results"></div>
+  </div>
+
+<div id="page-forecast" class="page">
+    <div style="font-size:1rem;font-weight:700;margin-bottom:4px">🔮 תחזית הגרלות הבאות</div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">הזן תוצאות אחרונות – האלגוריתם יחשב אילו צירופים צפויים להופיע בהגרלות הבאות לפי 3 כללים</div>
+    
+    <div class="form-section">
+      <div style="font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:8px">תוצאות אחרונות</div>
+      <div style="font-size:.72rem;color:var(--text2);margin-bottom:10px">הוסף תוצאות (מהחדשה לישנה)</div>
+      <div id="fc-inputs"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="runForecast()">🔮 חשב תחזית</button>
+        <button class="btn btn-s btn-sm" onclick="addFcRow()">+ הוסף תוצאה</button>
+        <button class="btn btn-s btn-sm" onclick="triggerFcImg()">📷 מתמונה</button>
+        <input type="file" id="fc-img-upload" accept="image/*" style="display:none" onchange="handleFcImage(this)">
+        <span id="fc-img-status" style="font-size:.78rem;color:var(--accent2)"></span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:.82rem;color:var(--text2)">סנן לפי כלל:</span>
+      <button class="vt-btn active" id="fc-filter-all" onclick="fcFilter('all',this)">הכל</button>
+      <button class="vt-btn" id="fc-filter-1" onclick="fcFilter('1',this)">כלל 1 – זוג</button>
+      <button class="vt-btn" id="fc-filter-2" onclick="fcFilter('2',this)">כלל 2 – מאונך</button>
+      <button class="vt-btn" id="fc-filter-3" onclick="fcFilter('3',this)">כלל 3 – בלוק</button>
+      <span id="fc-count" style="font-size:.82rem;color:var(--accent);font-weight:700;margin-right:auto"></span>
+    </div>
+    <div id="forecast-results"></div>
+  </div>
+
+<div id="page-date-search" class="page">
+    <div style="font-size:1rem;font-weight:700;margin-bottom:4px">📅 חיפוש לפי תאריך</div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">חפש בלוקים לפי יום בחודש, חודש, או תאריך מלא</div>
+    <div class="form-section">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+        <div>
+          <div style="font-size:.72rem;color:var(--text2);margin-bottom:4px">יום (1-31)</div>
+          <input type="number" id="ds-day" placeholder="13" min="1" max="31" style="width:64px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;text-align:center">
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text2);margin-bottom:4px">חודש (1-12)</div>
+          <input type="number" id="ds-month" placeholder="04" min="1" max="12" style="width:64px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;text-align:center">
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text2);margin-bottom:4px">שנה (אופציונלי)</div>
+          <input type="number" id="ds-year" placeholder="26" style="width:72px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;text-align:center">
+        </div>
+        <button class="btn btn-p" onclick="runDateSearch()">🔍 חפש</button>
+        <button class="btn btn-s btn-sm" onclick="clearDateSearch()">נקה</button>
+        <span id="ds-count" style="font-size:.82rem;color:var(--accent);font-weight:700"></span>
+      </div>
+      <div style="font-size:.72rem;color:var(--text2)">השאר שדה ריק כדי לחפש לפי השדות האחרים בלבד. לדוגמא: יום=13 בלבד = כל הבלוקים שב-13 לחודש כלשהו.</div>
+    </div>
+    <div id="date-search-results"></div>
+  </div>
+
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:22px;min-width:300px;direction:rtl">
+    <h3 style="color:var(--accent);margin-bottom:14px;font-size:.93rem">מחיקה – הגרלה #<span id="modal-dn"></span></h3>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px">למחוק את הבלוק הזה?</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-d btn-sm" onclick="confirmDelete()">מחק</button>
+      <button class="btn btn-s btn-sm" onclick="closeModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRELOADED = [
+
+// ===== 1-10 =====
+// הגרלה 00 (14/12) - 3 זוגות
+{drawNum:"00", date:"14/12", tickets:[{spade:"7",heart:"8",diamond:"Q",club:"9"},{spade:"8",heart:"10",diamond:"K",club:"J"}]},
+{drawNum:"00", date:"14/12", tickets:[{spade:"Q",heart:"K",diamond:"10",club:"A"},{spade:"K",heart:"7",diamond:"K",club:"K"}]},
+{drawNum:"00", date:"14/12", tickets:[{spade:"7",heart:"A",diamond:"A",club:"9"},{spade:"9",heart:"K",diamond:"A",club:"A"}]},
+
+// הגרלה 01 (09/09) - זוג
+{drawNum:"01", date:"09/09", tickets:[{spade:"J",heart:"1",diamond:"0",club:"9"},{spade:"Q",heart:"10",diamond:"7",club:"J"}]},
+
+// הגרלה 02 (19/07) - בלוק 4
+{drawNum:"02", date:"19/07", tickets:[{spade:"K",heart:"Q",diamond:"9",club:"10"},{spade:"K",heart:"8",diamond:"9",club:"7"},{spade:"A",heart:"J",diamond:"A",club:"J"},{spade:"7",heart:"K",diamond:"8",club:"J"}]},
+
+// הגרלה 02 (05/08) - זוג
+{drawNum:"02", date:"05/08", tickets:[{spade:"A",heart:"J",diamond:"Q",club:"8"},{spade:"K",heart:"A",diamond:"J",club:"9"}]},
+
+// הגרלה 03 (15/12) - זוג
+{drawNum:"03", date:"15/12", tickets:[{spade:"9",heart:"J",diamond:"A",club:"Q"},{spade:"Q",heart:"K",diamond:"10",club:"10"}]},
+
+// הגרלה 03 (19/07) - זוג
+{drawNum:"03", date:"19/07", tickets:[{spade:"K",heart:"J",diamond:"K",club:"7"},{spade:"9",heart:"A",diamond:"7",club:"K"}]},
+
+// הגרלה 03 (30/09) - זוג
+{drawNum:"03", date:"30/09", tickets:[{spade:"A",heart:"K",diamond:"8",club:"A"},{spade:"9",heart:"10",diamond:"7",club:"J"}]},
+
+// הגרלה 04 (20/07) - בלוק 4
+{drawNum:"04", date:"20/07", tickets:[{spade:"K",heart:"A",diamond:"10",club:"Q"},{spade:"10",heart:"8",diamond:"J",club:"Q"},{spade:"A",heart:"Q",diamond:"8",club:"8"},{spade:"Q",heart:"8",diamond:"J",club:"10"}]},
+
+// הגרלה 04 (30/09) - זוג
+{drawNum:"04", date:"30/09", tickets:[{spade:"J",heart:"7",diamond:"8",club:"J"},{spade:"8",heart:"Q",diamond:"Q",club:"A"}]},
+
+// הגרלה 04 (06/08) - זוג
+{drawNum:"04", date:"06/08", tickets:[{spade:"K",heart:"Q",diamond:"Q",club:"J"},{spade:"8",heart:"A",diamond:"7",club:"10"}]},
+
+// הגרלה 05 (10/09) - בלוק 4
+{drawNum:"05", date:"10/09", tickets:[{spade:"A",heart:"Q",diamond:"10",club:"9"},{spade:"Q",heart:"9",diamond:"10",club:"J"},{spade:"7",heart:"9",diamond:"J",club:"9"},{spade:"A",heart:"Q",diamond:"Q",club:"K"}]},
+
+// הגרלה 05 (15/12) - זוג
+{drawNum:"05", date:"15/12", tickets:[{spade:"10",heart:"8",diamond:"A",club:"Q"},{spade:"A",heart:"8",diamond:"9",club:"8"}]},
+
+// הגרלה 05 (10/11) - זוג
+{drawNum:"05", date:"10/11", tickets:[{spade:"9",heart:"7",diamond:"10",club:"7"},{spade:"Q",heart:"10",diamond:"10",club:"K"}]},
+
+// הגרלה 06 (01/10) - זוג
+{drawNum:"06", date:"01/10", tickets:[{spade:"A",heart:"7",diamond:"A",club:"8"},{spade:"A",heart:"A",diamond:"9",club:"9"}]},
+
+// הגרלה 07 (01/10) - זוג
+{drawNum:"07", date:"01/10", tickets:[{spade:"8",heart:"A",diamond:"Q",club:"10"},{spade:"Q",heart:"8",diamond:"7",club:"10"}]},
+
+// הגרלה 07 (06/08) - זוג
+{drawNum:"07", date:"06/08", tickets:[{spade:"Q",heart:"A",diamond:"10",club:"J"},{spade:"10",heart:"8",diamond:"7",club:"Q"}]},
+
+// הגרלה 09 (23/10) - בלוק 4
+{drawNum:"09", date:"23/10", tickets:[{spade:"10",heart:"J",diamond:"7",club:"9"},{spade:"A",heart:"8",diamond:"9",club:"K"},{spade:"A",heart:"J",diamond:"Q",club:"Q"},{spade:"10",heart:"J",diamond:"Q",club:"7"}]},
+
+// הגרלה 09 (25/08) - זוג
+{drawNum:"09", date:"25/08", tickets:[{spade:"Q",heart:"A",diamond:"9",club:"7"},{spade:"8",heart:"10",diamond:"K",club:"10"}]},
+
+// הגרלה 09 (16/12) - בלוק 4
+{drawNum:"09", date:"16/12", tickets:[{spade:"Q",heart:"9",diamond:"8",club:"J"},{spade:"10",heart:"8",diamond:"A",club:"Q"},{spade:"8",heart:"Q",diamond:"7",club:"A"},{spade:"A",heart:"9",diamond:"A",club:"10"}]},
+
+// ===== 10-19 =====
+// הגרלה 10 - בלוק 4
+{drawNum:"10", date:"", tickets:[{spade:"10",heart:"K",diamond:"7",club:"Q"},{spade:"Q",heart:"A",diamond:"K",club:"K"},{spade:"8",heart:"7",diamond:"7",club:"8"},{spade:"10",heart:"A",diamond:"9",club:"Q"}]},
+
+// הגרלה 10 - זוג
+{drawNum:"10", date:"", tickets:[{spade:"Q",heart:"K",diamond:"10",club:"9"},{spade:"8",heart:"K",diamond:"J",club:"K"}]},
+
+// הגרלה 10 - זוג (מסומן 10 בעיגול)
+{drawNum:"10", date:"", tickets:[{spade:"7",heart:"A",diamond:"A",club:"9"},{spade:"9",heart:"K",diamond:"A",club:"A"}]},
+
+// הגרלה 11 - זוג
+{drawNum:"11", date:"", tickets:[{spade:"7",heart:"9",diamond:"Q",club:"10"},{spade:"10",heart:"8",diamond:"9",club:"9"},{spade:"K",heart:"10",diamond:"J",club:"Q"},{spade:"K",heart:"J",diamond:"J",club:"8"}]},
+
+// הגרלה 11 - זוג
+{drawNum:"11", date:"", tickets:[{spade:"8",heart:"K",diamond:"8",club:"Q"},{spade:"J",heart:"7",diamond:"9",club:"9"}]},
+
+// הגרלה 12 - בלוק 4
+{drawNum:"12", date:"", tickets:[{spade:"9",heart:"J",diamond:"7",club:"9"},{spade:"7",heart:"9",diamond:"9",club:"J"},{spade:"10",heart:"Q",diamond:"A",club:"Q"},{spade:"10",heart:"7",diamond:"A",club:"K"}]},
+
+// הגרלה 12 - זוג
+{drawNum:"12", date:"", tickets:[{spade:"Q",heart:"9",diamond:"9",club:"7"},{spade:"8",heart:"Q",diamond:"8",club:"A"}]},
+
+// הגרלה 13 - בלוק 4
+{drawNum:"13", date:"", tickets:[{spade:"K",heart:"7",diamond:"J",club:"K"},{spade:"10",heart:"J",diamond:"7",club:"10"},{spade:"8",heart:"8",diamond:"Q",club:"9"},{spade:"J",heart:"J",diamond:"8",club:"A"}]},
+
+// הגרלה 14 - זוג
+{drawNum:"14", date:"", tickets:[{spade:"J",heart:"9",diamond:"8",club:"10"},{spade:"10",heart:"K",diamond:"8",club:"8"}]},
+
+// הגרלה 15 - זוג
+{drawNum:"15", date:"", tickets:[{spade:"9",heart:"9",diamond:"Q",club:"J"},{spade:"10",heart:"K",diamond:"K",club:"Q"}]},
+
+// הגרלה 16 - בלוק 4
+{drawNum:"16", date:"", tickets:[{spade:"10",heart:"Q",diamond:"7",club:"10"},{spade:"8",heart:"A",diamond:"10",club:"10"},{spade:"J",heart:"Q",diamond:"9",club:"A"},{spade:"K",heart:"7",diamond:"10",club:"Q"}]},
+
+// הגרלה 16 - בלוק 4
+{drawNum:"16", date:"", tickets:[{spade:"8",heart:"Q",diamond:"Q",club:"J"},{spade:"Q",heart:"J",diamond:"10",club:"K"},{spade:"10",heart:"J",diamond:"J",club:"9"},{spade:"A",heart:"J",diamond:"10",club:"K"}]},
+
+// הגרלה 16 - זוגות
+{drawNum:"16", date:"", tickets:[{spade:"7",heart:"Q",diamond:"J",club:"10"},{spade:"J",heart:"7",diamond:"10",club:"9"}]},
+{drawNum:"16", date:"", tickets:[{spade:"Q",heart:"Q",diamond:"Q",club:"K"},{spade:"J",heart:"A",diamond:"9",club:"A"}]},
+{drawNum:"16", date:"", tickets:[{spade:"8",heart:"A",diamond:"9",club:"Q"},{spade:"7",heart:"7",diamond:"J",club:"8"}]},
+
+// הגרלה 17 - זוגות
+{drawNum:"17", date:"", tickets:[{spade:"J",heart:"8",diamond:"A",club:"10"},{spade:"Q",heart:"10",diamond:"Q",club:"J"}]},
+{drawNum:"17", date:"", tickets:[{spade:"A",heart:"K",diamond:"Q",club:"8"},{spade:"7",heart:"A",diamond:"A",club:"Q"}]},
+
+// הגרלה 17 - זוג (בימין)
+{drawNum:"17", date:"", tickets:[{spade:"K",heart:"8",diamond:"7",club:"10"},{spade:"K",heart:"J",diamond:"10",club:"K"}]},
+
+// הגרלה 18 - זוג
+{drawNum:"18", date:"", tickets:[{spade:"7",heart:"7",diamond:"9",club:"7"},{spade:"7",heart:"A",diamond:"Q",club:"10"}]},
+
+// הגרלה 19 - זוגות
+{drawNum:"19", date:"", tickets:[{spade:"7",heart:"A",diamond:"9",club:"Q"},{spade:"8",heart:"A",diamond:"Q",club:"7"}]},
+{drawNum:"19", date:"", tickets:[{spade:"K",heart:"K",diamond:"9",club:"9"},{spade:"J",heart:"Q",diamond:"J",club:"8"}]},
+
+// ===== 30-40 =====
+// הגרלה 40 (בימין)
+{drawNum:"40", date:"16/11", tickets:[{spade:"K",heart:"Q",diamond:"10",club:"J"},{spade:"Q",heart:"A",diamond:"7",club:"8"},{spade:"Q",heart:"8",diamond:"Q",club:"K"},{spade:"8",heart:"9",diamond:"7",club:"Q"}]},
+
+// הגרלה 40 (07/01) - בלוק 4
+{drawNum:"40", date:"07/01", tickets:[{spade:"9",heart:"8",diamond:"K",club:"J"},{spade:"7",heart:"7",diamond:"8",club:"10"},{spade:"Q",heart:"J",diamond:"K",club:"9"},{spade:"9",heart:"7",diamond:"A",club:"Q"}]},
+
+// הגרלה 41 (03/08) - זוג
+{drawNum:"41", date:"03/08", tickets:[{spade:"Q",heart:"8",diamond:"7",club:"8"},{spade:"7",heart:"7",diamond:"A",club:"9"}]},
+
+// הגרלה 41 (07/01) - זוג
+{drawNum:"41", date:"07/01", tickets:[{spade:"J",heart:"8",diamond:"10",club:"7"},{spade:"K",heart:"7",diamond:"10",club:"Q"}]},
+
+// הגרלה 41 (24/12) - זוג
+{drawNum:"41", date:"24/12", tickets:[{spade:"8",heart:"10",diamond:"K",club:"Q"},{spade:"8",heart:"8",diamond:"A",club:"10"}]},
+
+// הגרלה 42 (17/11) - בלוק 4
+{drawNum:"42", date:"17/11", tickets:[{spade:"10",heart:"8",diamond:"A",club:"7"},{spade:"8",heart:"Q",diamond:"Q",club:"Q"},{spade:"A",heart:"J",diamond:"9",club:"Q"},{spade:"9",heart:"10",diamond:"J",club:"J"}]},
+
+// הגרלה 43 (11/10) - בלוק 4
+{drawNum:"43", date:"11/10", tickets:[{spade:"Q",heart:"9",diamond:"7",club:"8"},{spade:"8",heart:"7",diamond:"7",club:"K"},{spade:"A",heart:"9",diamond:"Q",club:"9"},{spade:"Q",heart:"10",diamond:"K",club:"K"}]},
+
+// הגרלה 43 (03/08) - זוג
+{drawNum:"43", date:"03/08", tickets:[{spade:"Q",heart:"8",diamond:"7",club:"8"},{spade:"7",heart:"7",diamond:"A",club:"9"}]},
+
+// הגרלה 43 (26/07) - זוג
+{drawNum:"43", date:"26/07", tickets:[{spade:"8",heart:"7",diamond:"K",club:"10"},{spade:"8",heart:"A",diamond:"8",club:"A"}]},
+
+// הגרלה 43 (30/10) - זוג
+{drawNum:"43", date:"30/10", tickets:[{spade:"K",heart:"A",diamond:"8",club:"8"},{spade:"8",heart:"Q",diamond:"Q",club:"9"}]},
+
+// הגרלה 43 (3/11) - זוג
+{drawNum:"43", date:"3/11", tickets:[{spade:"A",heart:"Q",diamond:"Q",club:"K"},{spade:"A",heart:"K",diamond:"10",club:"9"}]},
+
+// הגרלה 44 (04/12) - זוג
+{drawNum:"44", date:"04/12", tickets:[{spade:"10",heart:"7",diamond:"7",club:"J"},{spade:"J",heart:"A",diamond:"7",club:"J"}]},
+
+// הגרלה 44 (17/11) - זוג
+{drawNum:"44", date:"17/11", tickets:[{spade:"10",heart:"10",diamond:"A",club:"10"},{spade:"Q",heart:"A",diamond:"K",club:"10"}]},
+
+// הגרלה 44 (04/12) - זוג
+{drawNum:"44", date:"04/12", tickets:[{spade:"10",heart:"7",diamond:"K",club:"7"},{spade:"7",heart:"9",diamond:"8",club:"8"}]},
+
+// הגרלה 45 (04/12) - זוג
+{drawNum:"45", date:"04/12", tickets:[{spade:"Q",heart:"10",diamond:"10",club:"10"},{spade:"8",heart:"J",diamond:"J",club:"9"}]},
+
+// הגרלה 47 (09/07) - זוג
+{drawNum:"47", date:"09/07", tickets:[{spade:"J",heart:"J",diamond:"Q",club:"A"},{spade:"A",heart:"9",diamond:"8",club:"10"}]},
+
+// הגרלה 48 (31/08) - זוג
+{drawNum:"48", date:"31/08", tickets:[{spade:"7",heart:"K",diamond:"K",club:"7"},{spade:"8",heart:"K",diamond:"7",club:"Q"}]},
+
+// הגרלה 48 (04/12) - זוג
+{drawNum:"48", date:"04/12", tickets:[{spade:"8",heart:"7",diamond:"8",club:"Q"},{spade:"8",heart:"10",diamond:"10",club:"9"}]},
+
+// הגרלה 49 (04/12) - זוג
+{drawNum:"49", date:"04/12", tickets:[{spade:"J",heart:"Q",diamond:"Q",club:"8"},{spade:"A",heart:"J",diamond:"8",club:"J"}]},
+
+// ===== 50-59 =====
+// הגרלה 50 (05/12) - זוג
+{drawNum:"50", date:"05/12", tickets:[{spade:"8",heart:"8",diamond:"7",club:"J"},{spade:"Q",heart:"A",diamond:"J",club:"7"}]},
+
+// הגרלה 51 (23/12) - בלוק 4
+{drawNum:"51", date:"23/12", tickets:[{spade:"K",heart:"A",diamond:"7",club:"J"},{spade:"8",heart:"9",diamond:"8",club:"8"},{spade:"7",heart:"8",diamond:"10",club:"K"},{spade:"9",heart:"K",diamond:"A",club:"A"}]},
+
+// הגרלה 51 - בלוק 4
+{drawNum:"51", date:"", tickets:[{spade:"9",heart:"J",diamond:"J",club:"J"},{spade:"Q",heart:"K",diamond:"A",club:"K"},{spade:"K",heart:"A",diamond:"Q",club:"K"},{spade:"9",heart:"Q",diamond:"10",club:"8"}]},
+
+// הגרלה 52 (28/07) - זוג
+{drawNum:"52", date:"28/07", tickets:[{spade:"K",heart:"J",diamond:"A",club:"A"},{spade:"Q",heart:"A",diamond:"8",club:"9"}]},
+
+// הגרלה 53 - זוג
+{drawNum:"53", date:"", tickets:[{spade:"J",heart:"7",diamond:"9",club:"Q"},{spade:"8",heart:"7",diamond:"9",club:"A"}]},
+
+// הגרלה 53 (18/11) - בלוק 4
+{drawNum:"53", date:"18/11", tickets:[{spade:"J",heart:"A",diamond:"Q",club:"8"},{spade:"J",heart:"8",diamond:"A",club:"7"},{spade:"9",heart:"Q",diamond:"8",club:"8"},{spade:"10",heart:"9",diamond:"8",club:"9"}]},
+
+// הגרלה 53 (05/12) - זוג
+{drawNum:"53", date:"05/12", tickets:[{spade:"9",heart:"8",diamond:"10",club:"10"},{spade:"8",heart:"8",diamond:"J",club:"7"}]},
+
+// הגרלה 54 (19/06) - בלוק 4
+{drawNum:"54", date:"19/06", tickets:[{spade:"J",heart:"A",diamond:"8",club:"A"},{spade:"9",heart:"9",diamond:"7",club:"7"},{spade:"Q",heart:"10",diamond:"9",club:"K"},{spade:"10",heart:"8",diamond:"A",club:"7"}]},
+
+// הגרלה 54 (06/12) - זוג
+{drawNum:"54", date:"06/12", tickets:[{spade:"10",heart:"A",diamond:"Q",club:"7"},{spade:"7",heart:"8",diamond:"K",club:"K"}]},
+
+// הגרלה 55 (07/12) - בלוק 4
+{drawNum:"55", date:"07/12", tickets:[{spade:"A",heart:"10",diamond:"9",club:"9"},{spade:"9",heart:"K",diamond:"J",club:"A"},{spade:"8",heart:"Q",diamond:"Q",club:"J"},{spade:"9",heart:"8",diamond:"K",club:"J"}]},
+
+// הגרלה 55 (15/10) - זוג
+{drawNum:"55", date:"15/10", tickets:[{spade:"J",heart:"K",diamond:"A",club:"8"},{spade:"",heart:"",diamond:"",club:""}]},
+
+// הגרלה 55 (01/09) - זוג
+{drawNum:"55", date:"01/09", tickets:[{spade:"9",heart:"8",diamond:"10",club:"10"},{spade:"9",heart:"8",diamond:"10",club:"9"}]},
+{drawNum:"55", date:"01/09", tickets:[{spade:"K",heart:"Q",diamond:"10",club:"9"},{spade:"K",heart:"J",diamond:"8",club:"10"}]},
+
+// הגרלה 56 (02/09) - בלוק 4
+{drawNum:"56", date:"02/09", tickets:[{spade:"K",heart:"10",diamond:"7",club:"J"},{spade:"A",heart:"K",diamond:"10",club:"Q"},{spade:"9",heart:"K",diamond:"J",club:"Q"},{spade:"9",heart:"9",diamond:"10",club:"A"}]},
+
+// הגרלה 56 (07/07) - זוג
+{drawNum:"56", date:"07/07", tickets:[{spade:"7",heart:"Q",diamond:"7",club:"7"},{spade:"J",heart:"10",diamond:"K",club:"10"}]},
+
+// הגרלה 56 (18/11) - זוג
+{drawNum:"56", date:"18/11", tickets:[{spade:"K",heart:"A",diamond:"A",club:"9"},{spade:"9",heart:"A",diamond:"10",club:"A"}]},
+
+// הגרלה 56 (19/11) - זוג
+{drawNum:"56", date:"19/11", tickets:[{spade:"8",heart:"9",diamond:"Q",club:"9"},{spade:"9",heart:"8",diamond:"Q",club:"J"}]},
+
+// הגרלה 56 (10/07) - זוג
+{drawNum:"56", date:"10/07", tickets:[{spade:"J",heart:"7",diamond:"A",club:"K"},{spade:"K",heart:"10",diamond:"J",club:"10"}]},
+
+// הגרלה 57 (19/09) - זוג
+{drawNum:"57", date:"19/09", tickets:[{spade:"A",heart:"A",diamond:"J",club:"7"},{spade:"9",heart:"A",diamond:"7",club:"8"}]},
+
+// הגרלה 57 (05/12) - זוג
+{drawNum:"57", date:"05/12", tickets:[{spade:"9",heart:"8",diamond:"10",club:"10"},{spade:"8",heart:"8",diamond:"J",club:"7"}]},
+
+// הגרלה 58 (24/12) - זוג
+{drawNum:"58", date:"24/12", tickets:[{spade:"8",heart:"A",diamond:"Q",club:"K"},{spade:"8",heart:"K",diamond:"Q",club:"K"}]},
+
+// הגרלה 59 (24/12) - זוג
+{drawNum:"59", date:"24/12", tickets:[{spade:"J",heart:"7",diamond:"A",club:"K"},{spade:"K",heart:"10",diamond:"J",club:"10"}]},
+
+// ===== 60-69 =====
+// הגרלה 60 (03/11) - בלוק 4
+{drawNum:"60", date:"03/11", tickets:[{spade:"K",heart:"Q",diamond:"J",club:"10"},{spade:"K",heart:"A",diamond:"K",club:"J"},{spade:"Q",heart:"Q",diamond:"A",club:"7"},{spade:"K",heart:"8",diamond:"9",club:"8"}]},
+
+// הגרלה 60 (07/12) - זוגות
+{drawNum:"60", date:"07/12", tickets:[{spade:"Q",heart:"J",diamond:"Q",club:"8"},{spade:"J",heart:"9",diamond:"8",club:"K"}]},
+{drawNum:"60", date:"07/12", tickets:[{spade:"J",heart:"K",diamond:"Q",club:"K"},{spade:"8",heart:"9",diamond:"A",club:"J"}]},
+{drawNum:"60", date:"07/12", tickets:[{spade:"K",heart:"7",diamond:"Q",club:"Q"},{spade:"K",heart:"7",diamond:"K",club:"9"}]},
+
+// הגרלה 61 (24/12) - זוג
+{drawNum:"61", date:"24/12", tickets:[{spade:"9",heart:"K",diamond:"7",club:"7"},{spade:"J",heart:"J",diamond:"7",club:"K"}]},
+
+// הגרלה 62 (15/10) - זוג
+{drawNum:"62", date:"15/10", tickets:[{spade:"Q",heart:"A",diamond:"10",club:"J"},{spade:"9",heart:"K",diamond:"8",club:"7"}]},
+
+// הגרלה 62 (24/12) - זוגות
+{drawNum:"62", date:"24/12", tickets:[{spade:"Q",heart:"K",diamond:"K",club:"Q"},{spade:"8",heart:"8",diamond:"10",club:"A"}]},
+{drawNum:"62", date:"24/12", tickets:[{spade:"8",heart:"8",diamond:"10",club:"A"},{spade:"8",heart:"A",diamond:"Q",club:"8"}]},
+
+// הגרלה 63 (27/02) - זוג
+{drawNum:"63", date:"27/02", tickets:[{spade:"8",heart:"7",diamond:"7",club:"K"},{spade:"A",heart:"J",diamond:"8",club:"K"}]},
+
+// הגרלה 63 (03/12) - בלוק 4
+{drawNum:"63", date:"03/12", tickets:[{spade:"A",heart:"7",diamond:"9",club:"8"},{spade:"7",heart:"A",diamond:"9",club:"Q"},{spade:"10",heart:"9",diamond:"10",club:"8"},{spade:"8",heart:"7",diamond:"K",club:"K"}]},
+
+// הגרלה 63 (03/12) - זוג
+{drawNum:"63", date:"03/12", tickets:[{spade:"7",heart:"A",diamond:"9",club:"9"},{spade:"8",heart:"7",diamond:"7",club:"K"}]},
+
+// הגרלה 64 (16/10) - זוג
+{drawNum:"64", date:"16/10", tickets:[{spade:"A",heart:"A",diamond:"K",club:"A"},{spade:"9",heart:"10",diamond:"7",club:"Q"}]},
+
+// הגרלה 65 (15/10) - בלוק 4
+{drawNum:"65", date:"15/10", tickets:[{spade:"Q",heart:"J",diamond:"A",club:"9"},{spade:"J",heart:"Q",diamond:"K",club:"10"},{spade:"8",heart:"10",diamond:"9",club:"A"},{spade:"J",heart:"A",diamond:"10",club:"10"}]},
+
+// הגרלה 65 (25/04) - זוג
+{drawNum:"65", date:"25/04", tickets:[{spade:"K",heart:"Q",diamond:"K",club:"J"},{spade:"7",heart:"A",diamond:"Q",club:"A"}]},
+
+// הגרלה 65 (15/10) - זוג
+{drawNum:"65", date:"15/10", tickets:[{spade:"J",heart:"10",diamond:"J",club:"Q"},{spade:"10",heart:"9",diamond:"7",club:"Q"}]},
+
+// הגרלה 66 - זוג
+{drawNum:"66", date:"", tickets:[{spade:"9",heart:"9",diamond:"A",club:"9"},{spade:"A",heart:"Q",diamond:"9",club:"A"}]},
+
+// הגרלה 66 (35/12) - זוג
+{drawNum:"66", date:"", tickets:[{spade:"8",heart:"7",diamond:"10",club:"Q"},{spade:"A",heart:"Q",diamond:"9",club:"A"}]},
+
+// הגרלה 67 (21/09) - זוג
+{drawNum:"67", date:"21/09", tickets:[{spade:"9",heart:"K",diamond:"10",club:"A"},{spade:"A",heart:"J",diamond:"10",club:"9"}]},
+
+// הגרלה 67 (25/12) - זוג
+{drawNum:"67", date:"25/12", tickets:[{spade:"9",heart:"K",diamond:"10",club:"A"},{spade:"J",heart:"10",diamond:"7",club:"10"}]},
+
+// הגרלה 68 (08/12) - בלוק 4
+{drawNum:"68", date:"08/12", tickets:[{spade:"7",heart:"8",diamond:"A",club:"K"},{spade:"9",heart:"Q",diamond:"A",club:"10"},{spade:"10",heart:"J",diamond:"9",club:"10"},{spade:"A",heart:"Q",diamond:"9",club:"Q"}]},
+
+// הגרלה 68 (20/11) - זוג
+{drawNum:"68", date:"20/11", tickets:[{spade:"9",heart:"K",diamond:"A",club:"J"},{spade:"J",heart:"K",diamond:"Q",club:"9"}]},
+
+// הגרלה 68 (20/11) - זוג
+{drawNum:"68", date:"20/11", tickets:[{spade:"9",heart:"9",diamond:"10",club:"10"},{spade:"7",heart:"8",diamond:"A",club:"10"}]},
+
+// הגרלה 69 (30/07) - בלוק 4
+{drawNum:"69", date:"30/07", tickets:[{spade:"K",heart:"7",diamond:"8",club:"K"},{spade:"9",heart:"Q",diamond:"A",club:"K"},{spade:"10",heart:"9",diamond:"9",club:"J"},{spade:"8",heart:"Q",diamond:"9",club:"Q"}]},
+
+// הגרלה 69 (09/12) - זוג
+{drawNum:"69", date:"09/12", tickets:[{spade:"J",heart:"K",diamond:"A",club:"Q"},{spade:"K",heart:"J",diamond:"A",club:"9"}]},
+
+// הגרלה 69 (20/11) - זוג
+{drawNum:"69", date:"20/11", tickets:[{spade:"7",heart:"9",diamond:"9",club:"10"},{spade:"J",heart:"Q",diamond:"8",club:"J"}]},
+
+// ===== 70-80 =====
+// הגרלה 70 (26/12) - זוג
+{drawNum:"70", date:"26/12", tickets:[{spade:"J",heart:"7",diamond:"7",club:"A"},{spade:"9",heart:"J",diamond:"J",club:"K"}]},
+
+// הגרלה 70 - זוג
+{drawNum:"70", date:"", tickets:[{spade:"K",heart:"7",diamond:"K",club:"A"},{spade:"9",heart:"J",diamond:"J",club:"8"}]},
+
+// הגרלה 71 (09/12) - זוג
+{drawNum:"71", date:"09/12", tickets:[{spade:"J",heart:"K",diamond:"J",club:"A"},{spade:"K",heart:"K",diamond:"A",club:"A"}]},
+
+// הגרלה 72 (14/07) - בלוק 4
+{drawNum:"72", date:"14/07", tickets:[{spade:"8",heart:"Q",diamond:"7",club:"8"},{spade:"J",heart:"A",diamond:"10",club:"7"},{spade:"J",heart:"K",diamond:"8",club:"Q"},{spade:"10",heart:"Q",diamond:"K",club:"9"}]},
+
+// הגרלה 72 (21/11) - זוג
+{drawNum:"72", date:"21/11", tickets:[{spade:"7",heart:"Q",diamond:"J",club:"7"},{spade:"J",heart:"J",diamond:"9",club:"K"}]},
+
+// הגרלה 73 (22/11) - בלוק 4
+{drawNum:"73", date:"22/11", tickets:[{spade:"10",heart:"10",diamond:"J",club:"8"},{spade:"Q",heart:"Q",diamond:"J",club:"K"},{spade:"8",heart:"9",diamond:"10",club:"9"},{spade:"8",heart:"10",diamond:"7",club:"8"}]},
+
+// הגרלה 73 (31/07) - זוג
+{drawNum:"73", date:"31/07", tickets:[{spade:"7",heart:"K",diamond:"J",club:"J"},{spade:"9",heart:"7",diamond:"K",club:"9"}]},
+
+// הגרלה 74 (25/11) - זוג
+{drawNum:"74", date:"25/11", tickets:[{spade:"10",heart:"Q",diamond:"Q",club:"7"},{spade:"J",heart:"10",diamond:"9",club:"K"}]},
+
+// הגרלה 75 (19/10) - זוג
+{drawNum:"75", date:"19/10", tickets:[{spade:"9",heart:"Q",diamond:"A",club:"K"},{spade:"9",heart:"A",diamond:"A",club:"J"}]},
+
+// הגרלה 75 (28/05) - זוג
+{drawNum:"75", date:"28/05", tickets:[{spade:"A",heart:"8",diamond:"10",club:"A"},{spade:"A",heart:"8",diamond:"10",club:"A"}]},
+
+// הגרלה 75 (31/07) - זוג
+{drawNum:"75", date:"31/07", tickets:[{spade:"J",heart:"Q",diamond:"Q",club:"J"},{spade:"V",heart:"Q",diamond:"Q",club:"J"}]},
+
+// הגרלה 76 (26/06) - בלוק 4
+{drawNum:"76", date:"26/06", tickets:[{spade:"7",heart:"J",diamond:"J",club:"Q"},{spade:"10",heart:"A",diamond:"10",club:"8"},{spade:"7",heart:"10",diamond:"J",club:"A"},{spade:"K",heart:"Q",diamond:"Q",club:"A"}]},
+
+// הגרלה 76 (09/12) - בלוק 4
+{drawNum:"76", date:"09/12", tickets:[{spade:"J",heart:"8",diamond:"J",club:"10"},{spade:"7",heart:"K",diamond:"9",club:"9"},{spade:"J",heart:"J",diamond:"K",club:"A"},{spade:"A",heart:"K",diamond:"7",club:"Q"}]},
+
+// הגרלה 76 - זוג
+{drawNum:"76", date:"", tickets:[{spade:"A",heart:"9",diamond:"8",club:"K"},{spade:"A",heart:"10",diamond:"7",club:"7"}]},
+
+// הגרלה 77 (23/09) - זוג
+{drawNum:"77", date:"23/09", tickets:[{spade:"8",heart:"A",diamond:"A",club:"10"},{spade:"7",heart:"9",diamond:"J",club:"10"}]},
+
+// הגרלה 78 (21/11) - זוג
+{drawNum:"78", date:"21/11", tickets:[{spade:"8",heart:"7",diamond:"J",club:"8"},{spade:"10",heart:"Q",diamond:"J",club:"K"}]},
+
+// הגרלה 78 (05/11) - זוג
+{drawNum:"78", date:"05/11", tickets:[{spade:"8",heart:"A",diamond:"A",club:"10"},{spade:"7",heart:"A",diamond:"K",club:"A"}]},
+
+// הגרלה 78 - זוג
+{drawNum:"78", date:"", tickets:[{spade:"8",heart:"7",diamond:"J",club:"8"},{spade:"K",heart:"Q",diamond:"8",club:"A"}]},
+
+// הגרלה 79 (15/07) - זוג
+{drawNum:"79", date:"15/07", tickets:[{spade:"J",heart:"10",diamond:"A",club:"G"},{spade:"K",heart:"10",diamond:"K",club:"J"}]},
+
+// ===== 80-90 =====
+// הגרלה 80 (01/08) - בלוק 4
+{drawNum:"80", date:"01/08", tickets:[{spade:"7",heart:"7",diamond:"7",club:"9"},{spade:"K",heart:"9",diamond:"9",club:"10"},{spade:"7",heart:"8",diamond:"K",club:"Q"},{spade:"10",heart:"10",diamond:"7",club:"J"}]},
+
+// הגרלה 80 - זוג
+{drawNum:"80", date:"", tickets:[{spade:"Q",heart:"8",diamond:"Q",club:"Q"},{spade:"10",heart:"A",diamond:"9",club:"9"}]},
+
+// הגרלה 81 (05/11) - זוג
+{drawNum:"81", date:"05/11", tickets:[{spade:"9",heart:"J",diamond:"J",club:"Q"},{spade:"Q",heart:"10",diamond:"J",club:"K"}]},
+
+// הגרלה 81 (23/11) - זוג
+{drawNum:"81", date:"23/11", tickets:[{spade:"8",heart:"7",diamond:"Q",club:"A"},{spade:"9",heart:"J",diamond:"7",club:"7"}]},
+
+// הגרלה 81 (10/12) - זוג
+{drawNum:"81", date:"10/12", tickets:[{spade:"Q",heart:"7",diamond:"10",club:"A"},{spade:"8",heart:"8",diamond:"7",club:"Q"}]},
+
+// הגרלה 82 - זוג
+{drawNum:"82", date:"", tickets:[{spade:"Q",heart:"A",diamond:"K",club:"9"},{spade:"9",heart:"K",diamond:"8",club:"7"}]},
+
+// הגרלה 83 (11/12) - זוג
+{drawNum:"83", date:"11/12", tickets:[{spade:"A",heart:"8",diamond:"J",club:"K"},{spade:"8",heart:"K",diamond:"A",club:"8"}]},
+
+// הגרלה 83 (27/09) - זוג
+{drawNum:"83", date:"27/09", tickets:[{spade:"7",heart:"8",diamond:"A",club:"A"},{spade:"Q",heart:"7",diamond:"K",club:"7"}]},
+
+// הגרלה 83 (20/08) - זוג
+{drawNum:"83", date:"20/08", tickets:[{spade:"K",heart:"A",diamond:"Q",club:"10"},{spade:"8",heart:"7",diamond:"K",club:"9"}]},
+
+// הגרלה 84 (06/11) - בלוק 4
+{drawNum:"84", date:"06/11", tickets:[{spade:"7",heart:"K",diamond:"8",club:"7"},{spade:"10",heart:"Q",diamond:"10",club:"9"},{spade:"8",heart:"7",diamond:"10",club:"Q"},{spade:"8",heart:"J",diamond:"K",club:"Q"}]},
+
+// הגרלה 86 (23/09) - זוג
+{drawNum:"86", date:"23/09", tickets:[{spade:"9",heart:"7",diamond:"10",club:"Q"},{spade:"A",heart:"Q",diamond:"8",club:"7"}]},
+
+// הגרלה 87 (23/09) - זוג
+{drawNum:"87", date:"23/09", tickets:[{spade:"Q",heart:"10",diamond:"Q",club:"Q"},{spade:"8",heart:"10",diamond:"8",club:"J"}]},
+
+// הגרלה 88 (07/09) - זוג
+{drawNum:"88", date:"07/09", tickets:[{spade:"K",heart:"Q",diamond:"7",club:"J"},{spade:"K",heart:"Q",diamond:"7",club:"K"}]},
+
+// הגרלה 88 - זוג
+{drawNum:"88", date:"", tickets:[{spade:"8",heart:"8",diamond:"K",club:"Q"},{spade:"8",heart:"J",diamond:"A",club:"A"}]},
+
+// הגרלה 89 (20/08) - זוג
+{drawNum:"89", date:"20/08", tickets:[{spade:"7",heart:"K",diamond:"A",club:"J"},{spade:"K",heart:"K",diamond:"A",club:"Q"}]},
+
+// הגרלה 89 (06/11) - זוג
+{drawNum:"89", date:"06/11", tickets:[{spade:"J",heart:"10",diamond:"9",club:"7"},{spade:"Q",heart:"A",diamond:"8",club:"J"}]},
+
+// הגרלה 89 (25/11) - זוג
+{drawNum:"89", date:"25/11", tickets:[{spade:"9",heart:"J",diamond:"7",club:"K"},{spade:"9",heart:"Q",diamond:"J",club:"10"}]},
+
+// ===== 90-99 =====
+// הגרלה 90 (28/09) - זוג
+{drawNum:"90", date:"28/09", tickets:[{spade:"K",heart:"7",diamond:"K",club:"7"},{spade:"7",heart:"8",diamond:"9",club:"J"}]},
+
+// הגרלה 90 (21/10) - זוג
+{drawNum:"90", date:"21/10", tickets:[{spade:"8",heart:"9",diamond:"J",club:"A"},{spade:"A",heart:"7",diamond:"10",club:"K"}]},
+
+// הגרלה 90 (07/11) - זוג
+{drawNum:"90", date:"07/11", tickets:[{spade:"A",heart:"Q",diamond:"9",club:"A"},{spade:"7",heart:"K",diamond:"8",club:"10"}]},
+
+// הגרלה 90 - זוגות
+{drawNum:"90", date:"", tickets:[{spade:"K",heart:"7",diamond:"K",club:"7"},{spade:"7",heart:"8",diamond:"9",club:"J"}]},
+{drawNum:"90", date:"7/11", tickets:[{spade:"A",heart:"Q",diamond:"9",club:"A"},{spade:"7",heart:"K",diamond:"8",club:"10"}]},
+
+// הגרלה 91 (04/08) - זוג
+{drawNum:"91", date:"04/08", tickets:[{spade:"10",heart:"K",diamond:"Q",club:"J"},{spade:"J",heart:"Q",diamond:"Q",club:"8"}]},
+
+// הגרלה 91 (28/09) - זוג
+{drawNum:"91", date:"28/09", tickets:[{spade:"A",heart:"Q",diamond:"9",club:"Q"},{spade:"J",heart:"9",diamond:"K",club:"A"}]},
+
+// הגרלה 91 (25/11) - זוג
+{drawNum:"91", date:"25/11", tickets:[{spade:"K",heart:"K",diamond:"Q",club:"K"},{spade:"8",heart:"A",diamond:"8",club:"10"}]},
+
+// הגרלה 92 (30/06) - בלוק 4
+{drawNum:"92", date:"30/06", tickets:[{spade:"10",heart:"A",diamond:"K",club:"Q"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"J",heart:"J",diamond:"K",club:"10"},{spade:"7",heart:"K",diamond:"8",club:"J"}]},
+
+// הגרלה 92 (12/12) - בלוק 4
+{drawNum:"92", date:"12/12", tickets:[{spade:"8",heart:"J",diamond:"Q",club:"8"},{spade:"A",heart:"Q",diamond:"7",club:"8"},{spade:"A",heart:"8",diamond:"8",club:"9"},{spade:"9",heart:"9",diamond:"Q",club:"9"}]},
+
+// הגרלה 93 (29/09) - בלוק 4
+{drawNum:"93", date:"29/09", tickets:[{spade:"A",heart:"9",diamond:"Q",club:"9"},{spade:"10",heart:"J",diamond:"J",club:"9"},{spade:"9",heart:"7",diamond:"7",club:"A"},{spade:"8",heart:"9",diamond:"8",club:"J"}]},
+
+// הגרלה 93 (13/12) - בלוק 4
+{drawNum:"93", date:"13/12", tickets:[{spade:"K",heart:"8",diamond:"10",club:"7"},{spade:"10",heart:"Q",diamond:"K",club:"8"},{spade:"Q",heart:"K",diamond:"A",club:"10"},{spade:"K",heart:"Q",diamond:"Q",club:"A"}]},
+
+// הגרלה 93 (30/06) - זוג
+{drawNum:"93", date:"30/06", tickets:[{spade:"8",heart:"J",diamond:"9",club:"10"},{spade:"7",heart:"9",diamond:"7",club:"9"}]},
+
+// הגרלה 93 (29/09) - זוג
+{drawNum:"93", date:"29/09", tickets:[{spade:"9",heart:"8",diamond:"Q",club:"Q"},{spade:"9",heart:"10",diamond:"J",club:"J"}]},
+
+// הגרלה 93 (08/11) - זוג
+{drawNum:"93", date:"08/11", tickets:[{spade:"10",heart:"Q",diamond:"A",club:"Q"},{spade:"8",heart:"7",diamond:"A",club:"9"}]},
+
+// הגרלה 95 (08/09) - זוג
+{drawNum:"95", date:"08/09", tickets:[{spade:"8",heart:"J",diamond:"7",club:"K"},{spade:"A",heart:"A",diamond:"K",club:"9"}]},
+
+// הגרלה 95 (09/11) - זוג
+{drawNum:"95", date:"09/11", tickets:[{spade:"8",heart:"9",diamond:"7",club:"Q"},{spade:"9",heart:"10",diamond:"Q",club:"9"}]},
+
+// הגרלה 96 (05/08) - בלוק 4
+{drawNum:"96", date:"05/08", tickets:[{spade:"8",heart:"K",diamond:"K",club:"Q"},{spade:"J",heart:"8",diamond:"A",club:"10"},{spade:"K",heart:"K",diamond:"J",club:"K"},{spade:"7",heart:"10",diamond:"K",club:"Q"}]},
+
+// הגרלה 96 (24/08) - זוג
+{drawNum:"96", date:"24/08", tickets:[{spade:"J",heart:"Q",diamond:"10",club:"7"},{spade:"J",heart:"Q",diamond:"10",club:"7"}]},
+
+// הגרלה 96 (09/09) - זוג
+{drawNum:"96", date:"09/09", tickets:[{spade:"A",heart:"K",diamond:"A",club:"A"},{spade:"A",heart:"J",diamond:"Q",club:"K"}]},
+
+// הגרלה 96 (26/11) - זוג
+{drawNum:"96", date:"26/11", tickets:[{spade:"9",heart:"7",diamond:"7",club:"J"},{spade:"J",heart:"9",diamond:"A",club:"7"}]},
+
+// הגרלה 97 (29/09) - זוג
+{drawNum:"97", date:"29/09", tickets:[{spade:"J",heart:"J",diamond:"8",club:"J"},{spade:"A",heart:"10",diamond:"Q",club:"K"}]},
+
+// הגרלה 98 (29/09) - זוג
+{drawNum:"98", date:"29/09", tickets:[{spade:"A",heart:"7",diamond:"J",club:"K"},{spade:"Q",heart:"8",diamond:"Q",club:"A"}]},
+
+// הגרלה 98 (14/12) - זוג
+{drawNum:"98", date:"14/12", tickets:[{spade:"8",heart:"10",diamond:"7",club:"9"},{spade:"J",heart:"8",diamond:"Q",club:"A"}]},
+
+// הגרלה 99 (05/08) - זוג
+{drawNum:"99", date:"05/08", tickets:[{spade:"7",heart:"A",diamond:"10",club:"K"},{spade:"9",heart:"J",diamond:"J",club:"J"}]},
+
+// הגרלה 99 (14/12) - זוג
+{drawNum:"99", date:"14/12", tickets:[{spade:"K",heart:"9",diamond:"9",club:"J"},{spade:"9",heart:"A",diamond:"J",club:"7"}]},
+
+
+// ===== דף נוסף 1 =====
+{drawNum:"54", date:"", tickets:[{spade:"J",heart:"A",diamond:"8",club:"A"},{spade:"9",heart:"9",diamond:"7",club:"7"},{spade:"Q",heart:"1",diamond:"0",club:"9"},{spade:"10",heart:"8",diamond:"A",club:"7"}]},
+{drawNum:"63", date:"", tickets:[{spade:"Q",heart:"J",diamond:"A",club:"9"},{spade:"J",heart:"Q",diamond:"K",club:"10"},{spade:"8",heart:"10",diamond:"9",club:"A"},{spade:"J",heart:"A",diamond:"10",club:"10"}]},
+{drawNum:"34", date:"", tickets:[{spade:"7",heart:"J",diamond:"J",club:"Q"},{spade:"10",heart:"A",diamond:"10",club:"8"},{spade:"7",heart:"10",diamond:"J",club:"A"},{spade:"K",heart:"Q",diamond:"Q",club:"A"}]},
+{drawNum:"92", date:"", tickets:[{spade:"10",heart:"A",diamond:"K",club:"Q"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"J",heart:"J",diamond:"K",club:"10"},{spade:"7",heart:"K",diamond:"8",club:"J"}]},
+{drawNum:"20", date:"", tickets:[{spade:"J",heart:"A",diamond:"J",club:"A"},{spade:"J",heart:"Q",diamond:"8",club:"8"},{spade:"8",heart:"10",diamond:"10",club:"Q"},{spade:"J",heart:"7",diamond:"K",club:"8"}]},
+{drawNum:"21", date:"", tickets:[{spade:"8",heart:"Q",diamond:"7",club:"8"},{spade:"J",heart:"A",diamond:"10",club:"7"},{spade:"J",heart:"K",diamond:"8",club:"Q"},{spade:"10",heart:"Q",diamond:"K",club:"9"}]},
+{drawNum:"21", date:"", tickets:[{spade:"K",heart:"10",diamond:"9",club:"7"},{spade:"K",heart:"9",diamond:"8",club:"Q"},{spade:"J",heart:"A",diamond:"J",club:"K"},{spade:"10",heart:"9",diamond:"K",club:"9"}]},
+{drawNum:"39", date:"", tickets:[{spade:"K",heart:"K",diamond:"9",club:"A"},{spade:"K",heart:"8",diamond:"A",club:"Q"}]},
+{drawNum:"37", date:"", tickets:[{spade:"8",heart:"A",diamond:"A",club:"10"},{spade:"Q",heart:"Q",diamond:"9",club:"7"}]},
+{drawNum:"31", date:"", tickets:[{spade:"Q",heart:"Q",diamond:"K",club:"10"},{spade:"7",heart:"10",diamond:"A",club:"A"},{spade:"A",heart:"8",diamond:"7",club:"K"},{spade:"A",heart:"8",diamond:"10",club:"A"}]},
+{drawNum:"35", date:"", tickets:[{spade:"8",heart:"10",diamond:"J",club:"J"},{spade:"8",heart:"K",diamond:"Q",club:"10"}]},
+{drawNum:"56", date:"", tickets:[{spade:"J",heart:"7",diamond:"A",club:"K"},{spade:"K",heart:"10",diamond:"J",club:"10"}]},
+{drawNum:"60", date:"", tickets:[{spade:"J",heart:"10",diamond:"A",club:"Q"},{spade:"K",heart:"10",diamond:"K",club:"J"}]},
+{drawNum:"70", date:"", tickets:[{spade:"7",heart:"A",diamond:"A",club:"Q"},{spade:"9",heart:"K",diamond:"A",club:"A"}]},
+{drawNum:"72", date:"", tickets:[{spade:"7",heart:"8",diamond:"Q",club:"J"},{spade:"Q",heart:"Q",diamond:"K",club:"A"}]},
+{drawNum:"73", date:"", tickets:[{spade:"10",heart:"8",diamond:"7",club:"10"},{spade:"Q",heart:"10",diamond:"A",club:"Q"}]},
+{drawNum:"43", date:"", tickets:[{spade:"8",heart:"J",diamond:"9",club:"10"},{spade:"7",heart:"9",diamond:"7",club:"9"}]},
+{drawNum:"93", date:"", tickets:[{spade:"9",heart:"8",diamond:"Q",club:"Q"},{spade:"9",heart:"10",diamond:"J",club:"J"}]},
+{drawNum:"57", date:"", tickets:[{spade:"K",heart:"J",diamond:"A",club:"A"},{spade:"Q",heart:"A",diamond:"8",club:"9"}]},
+{drawNum:"65", date:"", tickets:[{spade:"K",heart:"Q",diamond:"7",club:"10"},{spade:"10",heart:"9",diamond:"Q",club:"Q"}]},
+{drawNum:"66", date:"", tickets:[{spade:"Q",heart:"Q",diamond:"10",club:"10"},{spade:"Q",heart:"10",diamond:"K",club:"J"}]},
+{drawNum:"10", date:"", tickets:[{spade:"J",heart:"7",diamond:"7",club:"A"},{spade:"8",heart:"Q",diamond:"3",club:"Q"}]},
+
+// ===== דף נוסף 2 (10/03) =====
+{drawNum:"34", date:"10/03", tickets:[{spade:"10",heart:"9",diamond:"Q",club:"K"},{spade:"A",heart:"7",diamond:"Q",club:"Q"},{spade:"7",heart:"7",diamond:"9",club:"J"},{spade:"8",heart:"9",diamond:"8",club:"J"}]},
+{drawNum:"74", date:"10/03", tickets:[{spade:"7",heart:"J",diamond:"J",club:"Q"},{spade:"10",heart:"A",diamond:"10",club:"8"},{spade:"7",heart:"10",diamond:"J",club:"A"},{spade:"K",heart:"Q",diamond:"Q",club:"A"}]},
+{drawNum:"73", date:"10/03", tickets:[{spade:"J",heart:"9",diamond:"A",club:"Q"},{spade:"7",heart:"K",diamond:"8",club:"10"}]},
+{drawNum:"46", date:"10/03", tickets:[{spade:"10",heart:"Q",diamond:"A",club:"9"},{spade:"9",heart:"7",diamond:"7",club:"Q"},{spade:"K",heart:"K",diamond:"7",club:"10"},{spade:"10",heart:"2",diamond:"A",club:"J"}]},
+{drawNum:"11", date:"10/03", tickets:[{spade:"7",heart:"9",diamond:"Q",club:"10"},{spade:"10",heart:"8",diamond:"9",club:"9"}]},
+{drawNum:"20", date:"10/03", tickets:[{spade:"10",heart:"9",diamond:"K",club:"Q"},{spade:"1",heart:"0",diamond:"8",club:"J"},{spade:"9",heart:"8",diamond:"J",club:"J"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"9",diamond:"8",club:"10"},{spade:"K",heart:"Q",diamond:"7",club:"A"},{spade:"A",heart:"Q",diamond:"K",club:"8"},{spade:"A",heart:"8",diamond:"9",club:"9"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"K",heart:"7",diamond:"A",club:"A"},{spade:"K",heart:"J",diamond:"J",club:"J"},{spade:"7",heart:"Q",diamond:"K",club:"7"},{spade:"Q",heart:"A",diamond:"A",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"9",diamond:"J",club:"10"},{spade:"10",heart:"10",diamond:"J",club:"8"},{spade:"K",heart:"10",diamond:"J",club:"K"},{spade:"J",heart:"A",diamond:"10",club:"7"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"J",diamond:"A",club:"K"},{spade:"7",heart:"K",diamond:"J",club:"9"},{spade:"A",heart:"8",diamond:"A",club:"7"},{spade:"8",heart:"9",diamond:"7",club:"Q"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"K",heart:"7",diamond:"A",club:"A"},{spade:"K",heart:"J",diamond:"J",club:"J"},{spade:"1",heart:"0",diamond:"9",club:"8",},{spade:"A",heart:"8",heart:"9",diamond:"7",club:"Q"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"8",heart:"7",diamond:"8",club:"8"},{spade:"9",heart:"K",diamond:"7",club:"7"},{spade:"Q",heart:"K",diamond:"J",club:"Q"},{spade:"9",heart:"10",diamond:"Q",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"J",diamond:"10",club:"9"},{spade:"9",heart:"7",diamond:"A",club:"K"},{spade:"J",heart:"A",diamond:"7",club:"K"},{spade:"8",heart:"9",diamond:"7",club:"Q"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"9",diamond:"J",club:"10"},{spade:"J",heart:"J",diamond:"10",club:"9"},{spade:"K",heart:"10",diamond:"J",club:"K"},{spade:"J",heart:"A",diamond:"10",club:"7"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"A",diamond:"7",club:"K"},{spade:"7",heart:"K",diamond:"J",club:"9"},{spade:"A",heart:"8",diamond:"7",club:"K"},{spade:"8",heart:"9",diamond:"7",club:"Q"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"9",heart:"Q",diamond:"J",club:"10"},{spade:"A",heart:"10",diamond:"A",club:"A"},{spade:"8",heart:"9",diamond:"10",club:"K"},{spade:"J",heart:"A",diamond:"K",club:"A"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"10",heart:"A",diamond:"K",club:"Q"},{spade:"K",heart:"A",diamond:"J",club:"A"},{spade:"8",heart:"A",diamond:"9",club:"9"},{spade:"7",heart:"10",diamond:"K",club:"10"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"10",heart:"A",diamond:"K",club:"Q"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"K",heart:"K",diamond:"7",club:"7"},{spade:"10",heart:"K",diamond:"10",club:"8"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"10",diamond:"A",club:"K"},{spade:"K",heart:"A",diamond:"J",club:"A"},{spade:"8",heart:"A",diamond:"9",club:"9"},{spade:"7",heart:"10",diamond:"K",club:"10"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"9",heart:"Q",diamond:"J",club:"10"},{spade:"A",heart:"10",diamond:"A",club:"A"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"K",heart:"A",diamond:"J",club:"A"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"A",club:"K"},{spade:"8",heart:"A",diamond:"10",club:"9"},{spade:"Q",heart:"A",diamond:"A",club:"8"},{spade:"Q",heart:"A",diamond:"9",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"Q",diamond:"Q",club:"7"},{spade:"A",heart:"10",diamond:"J",club:"Q"},{spade:"10",heart:"J",diamond:"K",club:"9"},{spade:"Q",heart:"9",diamond:"9",club:"8"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"J",club:"A"},{spade:"8",heart:"Q",diamond:"10",club:"7"},{spade:"J",heart:"7",diamond:"J",club:"J"},{spade:"7",heart:"7",diamond:"10",club:"7"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"K",diamond:"K",club:"9"},{spade:"7",heart:"A",diamond:"K",club:"10"}]},
+
+// ===== דף 10/03 - קריאה מחדש =====
+// הגרלה 34 - בלוק מלא
+{drawNum:"34", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"9",club:"Q"},{spade:"A",heart:"7",diamond:"Q",club:"Q"},{spade:"7",heart:"7",diamond:"9",club:"J"},{spade:"8",heart:"9",diamond:"8",club:"J"},{spade:"Q",heart:"1",diamond:"0",club:"9"},{spade:"1",heart:"0",diamond:"8",club:"A"}]},
+
+// הגרלה 74 - בלוק 4
+{drawNum:"74", date:"10/03", tickets:[{spade:"7",heart:"J",diamond:"J",club:"Q"},{spade:"1",heart:"0",diamond:"A",club:"1"},{spade:"7",heart:"1",diamond:"0",club:"J"},{spade:"K",heart:"Q",diamond:"Q",club:"A"}]},
+
+// הגרלה 74 - זוג נוסף
+{drawNum:"74", date:"10/03", tickets:[{spade:"7",heart:"9",diamond:"A",club:"8"},{spade:"Q",heart:"A",diamond:"8",club:"8"}]},
+
+// הגרלה 73 - זוג
+{drawNum:"73", date:"10/03", tickets:[{spade:"J",heart:"9",diamond:"A",club:"Q"},{spade:"7",heart:"K",diamond:"8",club:"10"}]},
+
+// הגרלה 46 - זוג
+{drawNum:"46", date:"10/03", tickets:[{spade:"8",heart:"7",diamond:"A",club:"9"},{spade:"8",heart:"Q",diamond:"Q",club:"7"}]},
+
+// בלוק ללא מספר - 4 שורות
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"9",diamond:"8",club:"10"},{spade:"K",heart:"Q",diamond:"7",club:"A"},{spade:"A",heart:"Q",diamond:"K",club:"8"},{spade:"A",heart:"8",diamond:"9",club:"9"}]},
+
+// בלוק ללא מספר - JAJA וכו
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"A",diamond:"J",club:"A"},{spade:"J",heart:"Q",diamond:"8",club:"8"},{spade:"8",heart:"10",diamond:"10",club:"Q"},{spade:"J",heart:"7",diamond:"K",club:"8"}]},
+
+// בלוק ללא מספר - 10K99
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"K",club:"9"},{spade:"9",heart:"",diamond:"",club:""}]},
+
+// בלוק ללא מספר - K7AA
+{drawNum:"", date:"10/03", tickets:[{spade:"K",heart:"7",diamond:"A",club:"A"},{spade:"K",heart:"J",diamond:"J",club:"J"},{spade:"7",heart:"Q",diamond:"K",club:"7"},{spade:"Q",heart:"A",diamond:"A",club:"K"}]},
+
+// בלוק ללא מספר - JA7K
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"A",diamond:"7",club:"K"},{spade:"7",heart:"K",diamond:"J",club:"9"},{spade:"1",heart:"0",diamond:"9",club:"8"},{spade:"8",heart:"9",diamond:"7",club:"Q"}]},
+
+// בלוק ללא מספר - A9J10
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"9",diamond:"J",club:"10"},{spade:"1",heart:"0",diamond:"1",club:"0"},{spade:"K",heart:"1",diamond:"0",club:"J"},{spade:"J",heart:"A",diamond:"1",club:"0"}]},
+
+// בלוק ללא מספר - JJ109
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"J",diamond:"1",club:"0"},{spade:"9",heart:"7",diamond:"A",club:"K"},{spade:"K",heart:"1",diamond:"0",club:"J"},{spade:"J",heart:"A",diamond:"1",club:"0"}]},
+
+// בלוק ללא מספר - 8788
+{drawNum:"", date:"10/03", tickets:[{spade:"8",heart:"7",diamond:"8",club:"8"},{spade:"9",heart:"K",diamond:"7",club:"7"},{spade:"Q",heart:"K",diamond:"J",club:"Q"},{spade:"9",heart:"10",diamond:"Q",club:"K"}]},
+
+// בלוק ללא מספר - 78KK
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"8",diamond:"K",club:"K"},{spade:"9",heart:"J",diamond:"A",club:"7"},{spade:"A",heart:"K",diamond:"9",club:"K"},{spade:"Q",heart:"1",diamond:"0",club:"7"}]},
+
+// בלוק ללא מספר - 810AK
+{drawNum:"", date:"10/03", tickets:[{spade:"8",heart:"1",diamond:"0",club:"A"},{spade:"1",heart:"0",diamond:"Q",club:"J"},{spade:"",heart:"",diamond:"",club:""}]},
+
+// בלוק ללא מספר - 7KK9
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"K",diamond:"K",club:"9"},{spade:"7",heart:"A",diamond:"K",club:"1"}]},
+
+// בלוק ללא מספר - 9QJ10
+{drawNum:"", date:"10/03", tickets:[{spade:"9",heart:"Q",diamond:"J",club:"10"},{spade:"A",heart:"1",diamond:"0",club:"A"},{spade:"8",heart:"9",diamond:"1",club:"0"},{spade:"J",heart:"A",diamond:"K",club:"A"}]},
+
+// בלוק ללא מספר - 10AKQ
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"A",club:"K"},{spade:"K",heart:"A",diamond:"J",club:"A"},{spade:"8",heart:"A",diamond:"9",club:"9"},{spade:"7",heart:"1",diamond:"0",club:"K"}]},
+
+// בלוק ללא מספר - 10107
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"1",club:"0"},{spade:"7",heart:"8",diamond:"1",club:"0"},{spade:"8",heart:"7",heart:"1",diamond:"0",club:"K"},{spade:"1",heart:"0",diamond:"K",club:"1"}]},
+
+// בלוק ללא מספר - 10AKQ (שני)
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"A",club:"K"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"K",heart:"K",diamond:"7",club:"7"},{spade:"1",heart:"0",diamond:"K",club:"1"}]},
+
+// בלוק ללא מספר - 9AKQ
+{drawNum:"", date:"10/03", tickets:[{spade:"9",heart:"A",diamond:"8",club:"Q"},{spade:"9",heart:"1",diamond:"0",club:"A"},{spade:"J",heart:"J",diamond:"K",club:"1"},{spade:"J",heart:"K",diamond:"8",club:"J"}]},
+
+// בלוק ללא מספר - 10AKQ (שלישי)
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"A",club:"K"},{spade:"J",heart:"A",diamond:"K",club:"A"},{spade:"J",heart:"J",diamond:"K",club:"1"},{spade:"7",heart:"K",diamond:"8",club:"J"}]},
+
+// בלוק ללא מספר - JJK7
+{drawNum:"", date:"10/03", tickets:[{spade:"J",heart:"J",diamond:"K",club:"7"},{spade:"7",heart:"7",diamond:"1",club:"0"},{spade:"7",heart:"7",diamond:"A",club:"K"},{spade:"1",heart:"0",diamond:"7",club:"8"}]},
+
+// בלוקים תחתונים
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"A",club:"K"},{spade:"8",heart:"A",diamond:"1",club:"0"},{spade:"Q",heart:"A",diamond:"A",club:"8"},{spade:"Q",heart:"A",diamond:"9",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"7",heart:"Q",diamond:"Q",club:"7"},{spade:"A",heart:"1",diamond:"0",club:"J"},{spade:"1",heart:"0",diamond:"J",club:"K"},{spade:"J",heart:"Q",diamond:"8",club:"8"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"A",club:"K"},{spade:"8",heart:"A",diamond:"1",club:"0"},{spade:"Q",heart:"9",diamond:"9",club:"8"},{spade:"Q",heart:"Q",diamond:"9",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"J",club:"A"},{spade:"8",heart:"A",diamond:"1",club:"0"},{spade:"J",heart:"7",diamond:"J",club:"J"},{spade:"7",heart:"7",diamond:"1",club:"0"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"Q",heart:"9",diamond:"9",club:"8"},{spade:"Q",heart:"Q",diamond:"9",club:"K"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"1",heart:"0",diamond:"A",club:"K"},{spade:"Q",heart:"1",diamond:"0",club:"8"},{spade:"1",heart:"0",diamond:"J",club:"K"},{spade:"J",heart:"Q",diamond:"8",club:"8"}]},
+{drawNum:"", date:"10/03", tickets:[{spade:"A",heart:"8",diamond:"A",club:"K"},{spade:"8",heart:"A",diamond:"1",club:"0"},{spade:"Q",heart:"A",diamond:"A",club:"8"},{spade:"Q",heart:"A",diamond:"9",club:"K"}]},
+
+// ===== עמודה ימנית דף 10/03 - זוגות מתוקנים =====
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"7",heart:"9",diamond:"A",club:"8"},{spade:"Q",heart:"A",diamond:"8",club:"8"}]},
+{drawNum:"46", date:"10/03", source:"חדש/ישן", tickets:[{spade:"Q",heart:"7",diamond:"A",club:"9"},{spade:"8",heart:"Q",diamond:"Q",club:"7"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"Q",heart:"9",diamond:"9",club:"8"},{spade:"Q",heart:"Q",diamond:"9",club:"K"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"A",heart:"8",diamond:"J",club:"A"},{spade:"8",heart:"Q",diamond:"10",club:"7"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"8",heart:"10",diamond:"A",club:"K"},{spade:"10",heart:"Q",diamond:"J",club:"10"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"7",heart:"K",diamond:"K",club:"9"},{spade:"7",heart:"A",diamond:"K",club:"10"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"7",heart:"10",diamond:"10",club:"A"},{spade:"Q",heart:"8",diamond:"K",club:"A"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"9",heart:"A",diamond:"8",club:"Q"},{spade:"9",heart:"10",diamond:"A",club:"K"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"J",heart:"J",diamond:"K",club:"7"},{spade:"7",heart:"7",diamond:"10",club:"7"}]},
+{drawNum:"", date:"10/03", source:"חדש/ישן", tickets:[{spade:"10",heart:"A",diamond:"9",club:"A"},{spade:"K",heart:"K",diamond:"7",club:"9"}]},
+];
+
+// USER BLOCKS
+let userBlocks = JSON.parse(localStorage.getItem('chance_v5') || '[]');
+let deleteIdx = null;
+let ticketCount = 2;
+
+const SUITS = ['spade','heart','diamond','club'];
+const SI = {spade:'♠',heart:'♥',diamond:'♦',club:'♣'};
+const SR = {spade:false,heart:true,diamond:true,club:false};
+
+function norm(v){ return (v||'').trim().toUpperCase(); }
+
+function persist(){
+  localStorage.setItem('chance_v5', JSON.stringify(userBlocks));
+  document.getElementById('hcount').textContent = allBlocks().length + ' בלוקים';
+}
+
+function allBlocks(){
+  return [...PRELOADED.map(b=>({...b,_imp:true})), ...userBlocks];
+}
+
+function cardHTML(val, suit, matched, empty){
+  if(empty) return '<div class="mini-card empty"></div>';
+  const cls = SR[suit] ? 'r' : 'b';
+  const hl = matched ? ' matched' : '';
+  return '<div class="mini-card '+cls+hl+'"><span>'+norm(val)+'</span><span class="ss">'+SI[suit]+'</span></div>';
+}
+
+function ticketHTML(t, highlightResult){
+  return SUITS.map(s => {
+    const empty = !norm(t[s]);
+    const matched = !empty && highlightResult && norm(highlightResult[s]) && norm(t[s]) === norm(highlightResult[s]);
+    return cardHTML(t[s], s, matched, empty);
+  }).join('');
+}
+
+// ---- RENDER BLOCKS ----
+function renderBlocks(){
+  const container = document.getElementById('blocks-container');
+  const fs = document.getElementById('fSearch').value.trim();
+  const fm = document.getElementById('fMatch').value;
+  const fsort = document.getElementById('fSort').value;
+
+  let data = allBlocks().map((b,i)=>({b,i}));
+  if(fs) data = data.filter(({b})=>b.drawNum.includes(fs));
+  if(fm === 'no-result') data = data.filter(({b})=>b.tickets.length < 4);
+
+  if(fsort === 'drawnum') data.sort((a,b)=>parseInt(a.b.drawNum||0)-parseInt(b.b.drawNum||0));
+  else if(fsort === 'newest') data = data.reverse();
+
+  if(data.length === 0){ container.innerHTML = '<div class="empty-state">אין בלוקים.</div>'; return; }
+
+  container.innerHTML = data.map(({b,i}) => {
+    const src = b.source || (b._imp ? 'ממחברת' : ''); const imp = src ? '<span class="imp-badge">'+src+'</span>' : '';
+    const delBtn = b._imp ? '' : '<button class="btn btn-d btn-sm" onclick="openDeleteModal('+i+')">מחק</button>';
+
+    const rows = b.tickets.map((t,ti) =>
+      '<div class="ticket-row"><span class="tnum">'+(ti+1)+'</span><div class="tcards">'+ticketHTML(t,null)+'</div></div>'
+    ).join('');
+
+    return '<div class="block-card"><div class="block-header"><span class="dnum">'+b.drawNum+'</span>'+imp+'<span class="ddate">'+(b.date||'')+'</span>'+(b.notes?'<span class="ddate"> · '+b.notes+'</span>':'')+'<div style="margin-right:auto">'+delBtn+'</div></div>'+rows+'</div>';
+  }).join('');
+}
+
+// ---- SEARCH ----
+function runSearch(){
+  const res = {
+    spade: norm(document.getElementById('s-sp').value),
+    heart: norm(document.getElementById('s-he').value),
+    diamond: norm(document.getElementById('s-di').value),
+    club: norm(document.getElementById('s-cl').value)
+  };
+  const incRev = document.getElementById('s-rev').checked;
+  const resRev = {spade:res.club, heart:res.diamond, diamond:res.heart, club:res.spade};
+
+  if(!SUITS.some(s=>res[s])){ document.getElementById('search-results').innerHTML='<div class="empty-state">הזן לפחות קלף אחד.</div>'; return; }
+
+  function matchCount(t, r){ return SUITS.filter(s=>norm(t[s]) && norm(t[s])===r[s]).length; }
+
+  // חיפוש מאונך: עמודה = ערכי סדרה אחת מ-4 טפסים, מול 4 קלפי התוצאה כרצף
+  function verticalMatch(tickets, r){
+    if(tickets.length < 4) return {best:0, dir:'ישר', col:null};
+    const resVals = SUITS.map(s=>r[s]); // [spade,heart,diamond,club] of result as array
+    const resRVals = [...resVals].reverse();
+    let bestScore = 0, bestDir = 'ישר', bestCol = null;
+    SUITS.forEach(suit => {
+      const colVals = tickets.slice(0,4).map(t=>norm(t[suit]));
+      const mf = colVals.filter((v,i)=>v && v===resVals[i]).length;
+      const mr = incRev ? colVals.filter((v,i)=>v && v===resRVals[i]).length : 0;
+      const best = Math.max(mf,mr);
+      const dir = mf>=mr?'ישר':'הפוך';
+      if(best > bestScore){ bestScore=best; bestDir=dir; bestCol=suit; }
+    });
+    return {best:bestScore, dir:bestDir, col:bestCol};
+  }
+
+  const matches = [];
+  allBlocks().forEach(b => {
+    // חיפוש אופקי (רגיל)
+    let bestH = 0, bestHDir = 'ישר', bestHTi = -1, bestHRes = res;
+    b.tickets.forEach((t,ti) => {
+      const mf = matchCount(t, res);
+      const mr = incRev ? matchCount(t, resRev) : 0;
+      const best = Math.max(mf, mr);
+      const dir = mf >= mr ? 'ישר' : 'הפוך';
+      if(best >= 3 && best > bestH){ bestH=best; bestHDir=dir; bestHTi=ti; bestHRes=mf>=mr?res:resRev; }
+    });
+
+    // חיפוש מאונך (רק בבלוקי 4)
+    let vertResult = {best:0, dir:'ישר', col:null};
+    if(b.tickets.length === 4){
+      vertResult = verticalMatch(b.tickets, res);
+      if(incRev && vertResult.best < 3){
+        const rv = verticalMatch(b.tickets, resRev);
+        if(rv.best > vertResult.best) vertResult = rv;
+      }
+    }
+
+    if(bestHTi >= 0 || vertResult.best >= 3){
+      matches.push({b, bestH, bestHDir, bestHTi, bestHRes, vert:vertResult});
+    }
+  });
+
+  document.getElementById('s-count').textContent = matches.length ? 'נמצאו '+matches.length+' בלוקים' : 'לא נמצאו התאמות';
+
+  if(matches.length === 0){ document.getElementById('search-results').innerHTML='<div class="empty-state">לא נמצאו התאמות של 3/4+.</div>'; return; }
+
+  const resVals = SUITS.map(s=>res[s]);
+  const resRVals = [...resVals].reverse();
+
+  document.getElementById('search-results').innerHTML = matches.map(({b, bestH, bestHDir, bestHTi, bestHRes, vert}) => {
+    const src = b.source || (b._imp ? 'ממחברת' : ''); const imp = src ? '<span class="imp-badge">'+src+'</span>' : '';
+
+    // קבע אם מאונך
+    const hasVert = vert.best >= 3;
+    const hasHoriz = bestHTi >= 0;
+    const overallBest = Math.max(bestH, hasVert?vert.best:0);
+    const typeLabel = hasVert && hasHoriz ? 'אופקי + מאונך' : hasVert ? 'מאונך ♠♥♦♣'[SUITS.indexOf(vert.col)*2]+'מאונך '+SI[vert.col] : 'אופקי';
+
+    const rows = b.tickets.map((t,ti) => {
+      const isHMatch = ti === bestHTi;
+      const hl = isHMatch ? ' highlighted-ticket' : '';
+      const mCount = isHMatch ? SUITS.filter(s=>norm(t[s]) && norm(t[s])===bestHRes[s]).length : 0;
+
+      // הדגשת תא מאונך - אם עמודה זו היא העמודה הזוכה
+      const cards = SUITS.map(s => {
+        const empty = !norm(t[s]);
+        const horizMatch = isHMatch && norm(bestHRes[s]) && norm(t[s])===norm(bestHRes[s]);
+        const usedResVals = vert.dir==='ישר'?resVals:resRVals;
+        const vertMatch = hasVert && s===vert.col && norm(t[s]) && norm(t[s])===usedResVals[ti];
+        const matched = horizMatch || vertMatch;
+        return cardHTML(t[s], s, matched, empty);
+      }).join('');
+
+      return '<div class="ticket-row'+hl+'"><span class="tnum">'+(ti+1)+'</span><div class="tcards">'+cards+'</div>'+(isHMatch?'<span style="font-size:.63rem;color:var(--accent);font-weight:700;margin-right:4px">'+mCount+'/4 '+bestHDir+'</span>':'')+'</div>';
+    }).join('');
+
+    const vertBadge = hasVert ? '<span class="match-badge b'+vert.best+'" style="background:var(--accent2);color:#000">'+vert.best+'/4 מאונך '+SI[vert.col]+'</span>' : '';
+    const horizBadge = hasHoriz ? '<span class="match-badge b'+bestH+'">'+bestH+'/4 '+bestHDir+'</span>' : '';
+
+    return '<div class="srch-result-group"><div class="grp-header"><span class="dnum">'+b.drawNum+'</span>'+imp+'<span class="ddate">'+(b.date||'')+'</span><div style="display:flex;gap:4px;margin-right:auto">'+horizBadge+vertBadge+'</div></div>'+rows+'</div>';
+  }).join('');
+}
+
+// ---- PATTERNS ----
+function renderPatterns(){
+  const container = document.getElementById('patterns-container');
+  const ps = (document.getElementById('pat-search').value||'').trim();
+  const om = document.getElementById('pat-only-matches').checked;
+  let data = allBlocks();
+  if(ps) data = data.filter(b=>b.drawNum.includes(ps));
+  if(data.length === 0){ container.innerHTML='<div class="empty-state">אין בלוקים.</div>'; return; }
+
+  container.innerHTML = [...data].reverse().map(b => {
+    const src = b.source || (b._imp ? 'ממחברת' : ''); const imp = src ? '<span class="imp-badge">'+src+'</span>' : '';
+    const vertHTML = '<div style="display:flex;gap:5px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:3px;padding-top:16px">'
+      + b.tickets.map((_,i)=>'<div style="height:48px;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--text2);font-family:monospace">'+(i+1)+'</div>').join('')
+      + '</div>'
+      + SUITS.map(s=>'<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:.63rem;color:var(--text2);font-family:monospace;margin-bottom:2px;height:14px">'+SI[s]+'</div>'
+        + b.tickets.map(t=>cardHTML(t[s],s,false,!norm(t[s]))).join('')
+        +'</div>').join('')
+      + '</div>';
+    return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px"><div style="font-size:.8rem;color:var(--accent2);font-weight:700;margin-bottom:10px">הגרלה #'+b.drawNum+' '+imp+' · '+(b.date||'ללא תאריך')+(b.notes?' · '+b.notes:'')+'</div>'+vertHTML+'</div>';
+  }).join('');
+}
+
+// ---- STATS ----
+function renderStats(){
+  const data = allBlocks();
+  const freq = {};
+  data.forEach(b=>b.tickets.forEach(t=>SUITS.forEach(s=>{const k=norm(t[s])+SI[s];if(k.trim())freq[k]=(freq[k]||0)+1;})));
+  const top = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const drawFreq = {};
+  data.forEach(b=>{drawFreq[b.drawNum]=(drawFreq[b.drawNum]||0)+1;});
+  const topDraws = Object.entries(drawFreq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+
+  document.getElementById('stats-container').innerHTML =
+    '<div class="stats-grid">'
+    +'<div class="stat-box"><div class="sval">'+data.length+'</div><div class="slbl">סה"כ בלוקים</div></div>'
+    +'<div class="stat-box"><div class="sval">'+data.filter(b=>b.tickets.length===4).length+'</div><div class="slbl">בלוקי 4</div></div>'
+    +'<div class="stat-box"><div class="sval">'+data.filter(b=>b.tickets.length===2).length+'</div><div class="slbl">זוגות</div></div>'
+    +'</div>'
+    +'<div class="divider"></div>'
+    +'<div style="font-size:1rem;font-weight:700;margin-bottom:10px">קלפים נפוצים</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">'+top.map(([k,n])=>'<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;text-align:center"><div style="font-family:monospace;font-size:1.1rem;font-weight:700">'+k+'</div><div style="font-size:.7rem;color:var(--text2);margin-top:2px">'+n+'×</div></div>').join('')+'</div>'
+    +'<div class="divider"></div>'
+    +'<div style="font-size:1rem;font-weight:700;margin-bottom:10px">הגרלות נפוצות</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+topDraws.map(([k,n])=>'<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center"><span class="dnum">'+k+'</span><span style="font-size:.75rem;color:var(--text2)">'+n+' בלוקים</span></div>').join('')+'</div>';
+}
+
+// ---- FORM ----
+function setTicketCount(n){
+  ticketCount = n;
+  buildTicketInputs();
+}
+
+function buildTicketInputs(){
+  const c = document.getElementById('ticket-inputs');
+  let html = '';
+  for(let i=1;i<=ticketCount;i++){
+    html += '<div class="tform-row"><span class="tfnum">'+i+'</span><div class="c4">'
+      +'<span class="sl b">♠</span><input type="text" class="cvi" id="t'+i+'-s" placeholder="?" maxlength="2">'
+      +'<span class="sl r">♥</span><input type="text" class="cvi" id="t'+i+'-h" placeholder="?" maxlength="2">'
+      +'<span class="sl r">♦</span><input type="text" class="cvi" id="t'+i+'-d" placeholder="?" maxlength="2">'
+      +'<span class="sl b">♣</span><input type="text" class="cvi" id="t'+i+'-c" placeholder="?" maxlength="2">'
+      +'</div></div>';
+  }
+  c.innerHTML = html;
+  c.querySelectorAll('.cvi').forEach(inp => {
+    inp.addEventListener('input', function(){
+      this.value = this.value.toUpperCase();
+      if(this.value.length >= 2){
+        const all = [...c.querySelectorAll('.cvi')];
+        const next = all[all.indexOf(this)+1];
+        if(next) next.focus();
+      }
+    });
+  });
+}
+
+function saveBlock(){
+  const tickets = [];
+  for(let i=1;i<=ticketCount;i++){
+    const t = {
+      spade: norm(document.getElementById('t'+i+'-s').value),
+      heart: norm(document.getElementById('t'+i+'-h').value),
+      diamond: norm(document.getElementById('t'+i+'-d').value),
+      club: norm(document.getElementById('t'+i+'-c').value)
+    };
+    if(SUITS.some(s=>t[s])) tickets.push(t);
+  }
+  userBlocks.push({
+    drawNum: document.getElementById('inp-dn').value.trim(),
+    date: document.getElementById('inp-dt').value,
+    notes: document.getElementById('inp-nt').value.trim(),
+    tickets,
+    _uid: 'u_'+Date.now()
+  });
+  persist();
+  renderBlocks();
+  const msg = document.getElementById('save-msg');
+  msg.style.display = 'inline';
+  setTimeout(()=>msg.style.display='none', 2000);
+  clearForm();
+}
+
+function clearForm(){
+  document.getElementById('inp-dn').value = '';
+  document.getElementById('inp-dt').value = new Date().toISOString().split('T')[0];
+  document.getElementById('inp-nt').value = '';
+  buildTicketInputs();
+}
+
+// ---- DELETE ----
+function openDeleteModal(idx){
+  deleteIdx = idx;
+  const b = allBlocks()[idx];
+  document.getElementById('modal-dn').textContent = b.drawNum||'?';
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal(){ document.getElementById('modal').style.display='none'; deleteIdx=null; }
+
+function confirmDelete(){
+  if(deleteIdx===null) return;
+  const b = allBlocks()[deleteIdx];
+  userBlocks = userBlocks.filter(ub=>ub._uid!==b._uid);
+  persist(); closeModal(); renderBlocks();
+}
+
+// ---- NAV ----
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='page-patterns') renderPatterns();
+  if(id==='page-pattern-search'){if(!document.querySelector('.mr-row'))buildMultiInputs([]);}
+  if(id==='page-forecast'){
+    if(!document.querySelector('.fc-input-row')){
+      document.getElementById('fc-inputs').innerHTML = '<div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">1</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="8" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(0)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">2</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="K" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(1)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">3</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="7" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="8" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(2)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">4</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="K" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="J" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="7" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(3)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">5</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="J" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="7" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(4)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">6</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="K" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="8" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(5)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">7</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(6)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">8</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="7" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="J" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(7)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">9</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="K" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(8)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">10</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="7" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="10" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(9)">✕</button>\n    </div><div class="fc-input-row">\n      <span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">11</span>\n      <span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="J" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="9" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="A" oninput="this.value=this.value.toUpperCase()">\n      <span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="Q" oninput="this.value=this.value.toUpperCase()">\n      <button class="btn btn-d btn-sm" onclick="removeFcRow(10)">✕</button>\n    </div>';
+      fcRows = 11;
+      document.getElementById('forecast-results').innerHTML = '<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">🥇</span>\n        <div class="tcards"><div class="mini-card b"><span>J</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>K</span><span class="ss">♦</span></div><div class="mini-card b"><span>A</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 40.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♥) (#9) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♣) (#11) בהגרלה 92</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 92 (3 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">🥈</span>\n        <div class="tcards"><div class="mini-card b"><span>K</span><span class="ss">♠</span></div><div class="mini-card r"><span>Q</span><span class="ss">♥</span></div><div class="mini-card r"><span>Q</span><span class="ss">♦</span></div><div class="mini-card b"><span>A</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 35.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 76</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #4 (3/4 הפוך) בהגרלה 76</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 76 (2 התאמות)</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 93</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♥) (#2) בהגרלה 93</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">🥉</span>\n        <div class="tcards"><div class="mini-card b"><span>7</span><span class="ss">♠</span></div><div class="mini-card r"><span>10</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>A</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 24.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 76</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #4 (3/4 הפוך) בהגרלה 76</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 76 (2 התאמות)</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 34</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #4 (3/4 הפוך) בהגרלה 34</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">4.</span>\n        <div class="tcards"><div class="mini-card b"><span>7</span><span class="ss">♠</span></div><div class="mini-card r"><span>K</span><span class="ss">♥</span></div><div class="mini-card r"><span>8</span><span class="ss">♦</span></div><div class="mini-card b"><span>J</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 24.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♥) (#9) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♣) (#11) בהגרלה 92</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 92 (3 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">5.</span>\n        <div class="tcards"><div class="mini-card b"><span>10</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>K</span><span class="ss">♦</span></div><div class="mini-card b"><span>Q</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 24.0</span>\n      </div>\n      <div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♥) (#9) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♣) (#11) בהגרלה 92</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♥) (#7) בהגרלה ?</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">6.</span>\n        <div class="tcards"><div class="mini-card b"><span>A</span><span class="ss">♠</span></div><div class="mini-card r"><span>8</span><span class="ss">♥</span></div><div class="mini-card r"><span>A</span><span class="ss">♦</span></div><div class="mini-card b"><span>K</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 21.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #9 (3/4 ישר) בהגרלה ?</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #11 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (2 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">7.</span>\n        <div class="tcards"><div class="mini-card b"><span>Q</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>A</span><span class="ss">♦</span></div><div class="mini-card b"><span>8</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 21.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #9 (3/4 ישר) בהגרלה ?</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #11 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (2 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">8.</span>\n        <div class="tcards"><div class="mini-card b"><span>8</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>9</span><span class="ss">♦</span></div><div class="mini-card b"><span>9</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 18.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♥) (#7) בהגרלה ?</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♣) (#11) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (3 התאמות)</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♦) (#9) בהגרלה ?</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">9.</span>\n        <div class="tcards"><div class="mini-card b"><span>8</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>1</span><span class="ss">♦</span></div><div class="mini-card b"><span>0</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 18.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #9 (3/4 ישר) בהגרלה ?</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #11 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (2 התאמות)</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♥) (#3) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">10.</span>\n        <div class="tcards"><div class="mini-card b"><span>J</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>10</span><span class="ss">♦</span></div><div class="mini-card b"><span>7</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 16.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 72</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 72 (1 התאמות)</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 21</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 21 (1 התאמות)</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #7 (3/4 הפוך) בהגרלה ?</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">11.</span>\n        <div class="tcards"><div class="mini-card b"><span>K</span><span class="ss">♠</span></div><div class="mini-card r"><span>A</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>A</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 16.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♣) (#11) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (3 התאמות)</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♣) (#7) בהגרלה ?</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">12.</span>\n        <div class="tcards"><div class="mini-card b"><span>9</span><span class="ss">♠</span></div><div class="mini-card r"><span>J</span><span class="ss">♥</span></div><div class="mini-card r"><span>7</span><span class="ss">♦</span></div><div class="mini-card b"><span>9</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 13.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 12</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #3 (3/4 ישר) בהגרלה 12</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #5 (3/4 הפוך) בהגרלה 12</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♠) (#8) בהגרלה 12</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 12 (5 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">13.</span>\n        <div class="tcards"><div class="mini-card b"><span>7</span><span class="ss">♠</span></div><div class="mini-card r"><span>9</span><span class="ss">♥</span></div><div class="mini-card r"><span>9</span><span class="ss">♦</span></div><div class="mini-card b"><span>J</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #2 (3/4 הפוך) בהגרלה 12</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #3 (3/4 ישר) בהגרלה 12</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♠) (#8) בהגרלה 12</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♦) (#9) בהגרלה 12</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">14.</span>\n        <div class="tcards"><div class="mini-card b"><span>10</span><span class="ss">♠</span></div><div class="mini-card r"><span>Q</span><span class="ss">♥</span></div><div class="mini-card r"><span>A</span><span class="ss">♦</span></div><div class="mini-card b"><span>Q</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #3 (3/4 ישר) בהגרלה 12</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #5 (3/4 הפוך) בהגרלה 12</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♠) (#8) בהגרלה 12</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♦) (#9) בהגרלה 12</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">15.</span>\n        <div class="tcards"><div class="mini-card b"><span>7</span><span class="ss">♠</span></div><div class="mini-card r"><span>J</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>Q</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 76</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 34</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #1 (4/4 הפוך) בהגרלה 74</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">16.</span>\n        <div class="tcards"><div class="mini-card b"><span>8</span><span class="ss">♠</span></div><div class="mini-card r"><span>9</span><span class="ss">♥</span></div><div class="mini-card r"><span>7</span><span class="ss">♦</span></div><div class="mini-card b"><span>Q</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #10 (3/4 ישר) בהגרלה 95</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק 95 (1 התאמות)</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♠) (#3) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">17.</span>\n        <div class="tcards"><div class="mini-card b"><span>K</span><span class="ss">♠</span></div><div class="mini-card r"><span>J</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>J</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #9 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">18.</span>\n        <div class="tcards"><div class="mini-card b"><span>9</span><span class="ss">♠</span></div><div class="mini-card r"><span>Q</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>10</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♣) (#7) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">19.</span>\n        <div class="tcards"><div class="mini-card b"><span>A</span><span class="ss">♠</span></div><div class="mini-card r"><span>8</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>A</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 12.0</span>\n      </div>\n      <div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #10 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div><div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 הפוך (עמודת ♥) (#3) בהגרלה ?</div>\n    </div>\n<div class="fc-card">\n      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">\n        <span class="fc-rank">20.</span>\n        <div class="tcards"><div class="mini-card b"><span>K</span><span class="ss">♠</span></div><div class="mini-card r"><span>10</span><span class="ss">♥</span></div><div class="mini-card r"><span>J</span><span class="ss">♦</span></div><div class="mini-card b"><span>K</span><span class="ss">♣</span></div></div>\n        <span class="fc-score">ניקוד 11.0</span>\n      </div>\n      <div class="fc-reason r2" style="border-right-color:#5ab4ff"><span style="color:#5ab4ff;font-weight:700">כלל 2 – מאונך</span> · מאונך 3/4 ישר (עמודת ♠) (#6) בהגרלה ?</div><div class="fc-reason r1" style="border-right-color:#e8c84a"><span style="color:#e8c84a;font-weight:700">כלל 1 – זוג</span> · זוג עם #7 (3/4 הפוך) בהגרלה ?</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (2 התאמות)</div><div class="fc-reason r3" style="border-right-color:#50fa7b"><span style="color:#50fa7b;font-weight:700">כלל 3 – בלוק</span> · בלוק ? (1 התאמות)</div>\n    </div>';
+      document.getElementById('fc-count').textContent = '194 מועמדים';
+      document.getElementById('fc-filter-all').classList.add('active');
+    }
+  }
+  if(id==='page-stats') renderStats();
+  if(id==='page-blocks') renderBlocks();
+}
+
+// ---- INIT ----
+buildTicketInputs();
+document.getElementById('inp-dt').value = new Date().toISOString().split('T')[0];
+persist();
+renderBlocks();
+document.getElementById('s-cl').focus();
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+
+// ===== MULTI RESULT SEARCH =====
+let multiResultRows = 1;
+
+function addResultRow(){
+  if(multiResultRows >= 10) return;
+  multiResultRows++;
+  buildMultiInputs();
+}
+
+function buildMultiInputs(savedVals){
+  const c = document.getElementById('multi-result-inputs');
+  if(!c) return;
+  // save current values before rebuild
+  if(!savedVals){
+    const existing = [...c.querySelectorAll('.mr-row')];
+    savedVals = existing.map(r=>({
+      sp: r.querySelector('.mr-sp')?r.querySelector('.mr-sp').value:'',
+      he: r.querySelector('.mr-he')?r.querySelector('.mr-he').value:'',
+      di: r.querySelector('.mr-di')?r.querySelector('.mr-di').value:'',
+      cl: r.querySelector('.mr-cl')?r.querySelector('.mr-cl').value:''
+    }));
+  }
+  let h = '';
+  for(let i=0; i<multiResultRows; i++){
+    const v = savedVals[i]||{sp:'',he:'',di:'',cl:''};
+    h += '<div class="mr-row" style="display:flex;align-items:center;gap:6px;margin-bottom:8px">'
+      +'<span style="font-size:.72rem;color:var(--text2);font-family:monospace;width:16px">'+(i+1)+'</span>'
+      +'<span class="sl b">♠</span><input type="text" class="cvi mr-sp" placeholder="?" maxlength="2" value="'+(v.sp||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl r">♥</span><input type="text" class="cvi mr-he" placeholder="?" maxlength="2" value="'+(v.he||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl r">♦</span><input type="text" class="cvi mr-di" placeholder="?" maxlength="2" value="'+(v.di||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl b">♣</span><input type="text" class="cvi mr-cl" placeholder="?" maxlength="2" value="'+(v.cl||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +(multiResultRows>1?'<button class="btn btn-d btn-sm" onclick="removeResultRow('+i+')">✕</button>':'')
+      +'</div>';
+  }
+  c.innerHTML = h;
+}
+
+function removeResultRow(idx){
+  const rows = [...document.querySelectorAll('.mr-row')];
+  const vals = rows.map(r=>({sp:r.querySelector('.mr-sp').value,he:r.querySelector('.mr-he').value,di:r.querySelector('.mr-di').value,cl:r.querySelector('.mr-cl').value}));
+  vals.splice(idx,1);
+  multiResultRows--;
+  buildMultiInputs(vals);
+}
+
+function runMultiSearch(){
+  const rows = [...document.querySelectorAll('.mr-row')];
+  const results = rows.map(r=>({
+    spade: norm(r.querySelector('.mr-sp').value),
+    heart: norm(r.querySelector('.mr-he').value),
+    diamond: norm(r.querySelector('.mr-di').value),
+    club: norm(r.querySelector('.mr-cl').value)
+  })).filter(r=>SUITS.some(s=>r[s]));
+
+  if(results.length===0){document.getElementById('multi-search-results').innerHTML='<div class="empty-state">הזן לפחות תוצאה אחת.</div>';return;}
+
+  function mhCount(t,r){return SUITS.filter(s=>norm(t[s])&&norm(t[s])===r[s]).length;}
+  function mhRev(t,r){const rv={spade:r.club,heart:r.diamond,diamond:r.heart,club:r.spade};return SUITS.filter(s=>norm(t[s])&&norm(t[s])===rv[s]).length;}
+
+  function vertMatch(tickets, r){
+    if(tickets.length<4) return {best:0,col:null,dir:'ישר',matchedRows:[]};
+    const rv=[norm(r.spade),norm(r.heart),norm(r.diamond),norm(r.club)];
+    const rvRev=[...rv].reverse();
+    let best=0,col=null,dir='ישר',matchedRows=[];
+    SUITS.forEach(s=>{
+      const colV=tickets.slice(0,4).map(t=>norm(t[s]));
+      const mf=colV.filter((v,i)=>v&&v===rv[i]).length;
+      const mr=colV.filter((v,i)=>v&&v===rvRev[i]).length;
+      if(Math.max(mf,mr)>best){
+        best=Math.max(mf,mr);col=s;
+        dir=mf>=mr?'ישר':'הפוך';
+        const used=mf>=mr?rv:rvRev;
+        matchedRows=colV.map((v,i)=>v&&v===used[i]?i:-1).filter(i=>i>=0);
+      }
+    });
+    return {best,col,dir,matchedRows};
+  }
+
+  const blockScores=[];
+  allBlocks().forEach(b=>{
+    const matchedResults=[];
+    results.forEach((res,ri)=>{
+      // horiz
+      let bestH=0,bestHTi=-1,bestHDir='ישר';
+      b.tickets.forEach((t,ti)=>{
+        const mf=mhCount(t,res),mr=mhRev(t,res);
+        if(Math.max(mf,mr)>bestH){bestH=Math.max(mf,mr);bestHTi=ti;bestHDir=mf>=mr?'ישר':'הפוך';}
+      });
+      // vert
+      const vr=vertMatch(b.tickets,res);
+      const best=Math.max(bestH,vr.best);
+      if(best>=3){
+        matchedResults.push({ri,res,score:best,
+          type:vr.best>bestH?'מאונך':'אופקי',
+          horizTi:bestH>=3?bestHTi:-1,horizDir:bestHDir,horizScore:bestH,
+          vert:vr.best>=3?vr:null
+        });
+      }
+    });
+    if(matchedResults.length>=2) blockScores.push({b,matches:matchedResults,count:matchedResults.length});
+  });
+
+  blockScores.sort((a,b)=>b.count-a.count);
+
+  // compute ticketInfo for each block
+  blockScores.forEach(bs=>{
+    const {b,matches} = bs;
+    const ticketInfo={};
+    matches.forEach(m=>{
+      if(m.horizTi>=0 && m.horizScore>=3){
+        const ti=m.horizTi;
+        if(!ticketInfo[ti]) ticketInfo[ti]={ri:m.ri,matchedSuits:{},wrongSuits:{}};
+        const usedRes=m.horizDir==='ישר'?m.res:{spade:m.res.club,heart:m.res.diamond,diamond:m.res.heart,club:m.res.spade};
+        SUITS.forEach(s=>{
+          if(norm(b.tickets[ti][s])){
+            if(norm(b.tickets[ti][s])===usedRes[s]) ticketInfo[ti].matchedSuits[s]=true;
+            else ticketInfo[ti].wrongSuits[s]=true;
+          }
+        });
+      }
+      if(m.vert && m.vert.best>=3){
+        m.vert.matchedRows.forEach(ti=>{
+          if(!ticketInfo[ti]) ticketInfo[ti]={ri:m.ri,matchedSuits:{},wrongSuits:{}};
+          ticketInfo[ti].matchedSuits[m.vert.col]=true;
+          SUITS.forEach(s=>{if(s!==m.vert.col && norm(b.tickets[ti][s])) ticketInfo[ti].wrongSuits[s]=true;});
+        });
+      }
+    });
+    bs.ticketInfo = ticketInfo;
+  });
+
+  lastBlockScores = blockScores;
+  document.getElementById('ms-count').textContent = blockScores.length ? 'נמצאו '+blockScores.length+' בלוקים' : 'לא נמצאו';
+  const toggle = document.getElementById('ms-view-toggle');
+  if(toggle) toggle.style.display = blockScores.length ? 'flex' : 'none';
+  renderMsResults();
+}
+
+
+// ===== IMAGE UPLOAD FOR RESULTS =====
+
+function triggerImgUpload(){
+  document.getElementById('img-upload').click();
+}
+
+async function handleImageUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const status = document.getElementById('img-status');
+  status.textContent = '⏳ מזהה תוצאות...';
+
+  // Convert to base64
+  const base64 = await new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+
+  const mediaType = file.type || 'image/jpeg';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 500,
+        messages: [{
+          role: 'user',
+          content: [
+            {type:'image', source:{type:'base64', media_type:mediaType, data:base64}},
+            {type:'text', text:`זוהי תמונה של תוצאות הגרלת צ'אנס. כל שורה היא הגרלה עם 4 קלפים בסדר: ♠ ♥ ♦ ♣.
+ערכי קלפים אפשריים: 7 8 9 10 J Q K A.
+החזר JSON בלבד, ללא טקסט נוסף, במבנה הזה:
+{"results":[{"spade":"K","heart":"Q","diamond":"7","club":"7"},{"spade":"9","heart":"7","diamond":"10","club":"J"}]}
+חשוב: רק JSON, אל תוסיף הסבר או markdown.`}
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content[0].text.trim();
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    if(parsed.results && parsed.results.length > 0){
+      multiResultRows = parsed.results.length;
+      const vals = parsed.results.map(r=>({
+        sp: (r.spade||'').toUpperCase(),
+        he: (r.heart||'').toUpperCase(),
+        di: (r.diamond||'').toUpperCase(),
+        cl: (r.club||'').toUpperCase()
+      }));
+      buildMultiInputs(vals);
+      status.textContent = '✓ זוהו '+parsed.results.length+' תוצאות';
+      status.style.color = 'var(--green)';
+    } else {
+      status.textContent = '⚠️ לא זוהו תוצאות';
+      status.style.color = 'var(--red)';
+    }
+  } catch(e) {
+    status.textContent = '❌ שגיאה: '+e.message;
+    status.style.color = 'var(--red)';
+  }
+
+  // reset input so same file can be re-uploaded
+  input.value = '';
+}
+
+
+// ===== COMPACT VIEW =====
+let msViewMode = 'list';
+let lastBlockScores = [];
+const RCOLORS = ['res-color-0','res-color-1','res-color-2','res-color-3','res-color-4','res-color-5','res-color-0','res-color-1','res-color-2','res-color-3'];
+
+function setMsView(mode, btn){
+  msViewMode = mode;
+  document.querySelectorAll('.vt-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderMsResults();
+}
+
+function cardXsHTML(val, suit, matched, wrong, empty){
+  if(empty) return '<div class="mini-card-xs empty"></div>';
+  const cls = SR[suit]?'r':'b';
+  const hl = matched?' matched':wrong?' wrong':'';
+  return '<div class="mini-card-xs '+cls+hl+'"><span>'+norm(val)+'</span><span class="ss">'+SI[suit]+'</span></div>';
+}
+
+function renderMsResults(){
+  const container = document.getElementById('multi-search-results');
+  if(!lastBlockScores.length){container.innerHTML='<div class="empty-state">אין בלוקים עם 2+ התאמות.</div>';return;}
+
+  if(msViewMode === 'compact'){
+    container.innerHTML = '<div class="compact-grid">'+lastBlockScores.map(({b,matches,count,ticketInfo})=>{
+      const rows = b.tickets.map((t,ti)=>{
+        const info = ticketInfo[ti];
+        const cards = SUITS.map(s=>{
+          const empty = !norm(t[s]);
+          if(empty) return cardXsHTML('',s,false,false,true);
+          const isMatched = info&&info.matchedSuits[s];
+          return cardXsHTML(t[s],s,isMatched,false,false);
+        }).join('');
+        const colorClass = info?RCOLORS[info.ri%10]:'';
+        const rowStyle = info?'outline:1.5px solid var(--rc);border-radius:3px;padding:1px;':'';
+        return '<div class="cb-row '+colorClass+'" style="'+rowStyle+'">'+cards+'</div>';
+      }).join('');
+      const borderCol = count>=3?'var(--green)':'rgba(232,200,74,.6)';
+      return '<div class="compact-block" style="border-color:'+borderCol+'">'
+        +'<div class="cb-header"><span class="cb-dnum">'+(b.drawNum||'?')+'</span><span>'+(b.date||'')+'</span><span style="margin-right:auto;color:var(--accent)">'+count+'✓</span></div>'
+        +rows+'</div>';
+    }).join('')+'</div>';
+  } else {
+    // List view
+    container.innerHTML = lastBlockScores.map(({b,matches,count,ticketInfo})=>{
+      const src=b.source||(b._imp?'ממחברת':'');
+      const imp=src?'<span class="imp-badge">'+src+'</span>':'';
+      const rows=b.tickets.map((t,ti)=>{
+        const info=ticketInfo[ti];
+        const colorClass=info?RCOLORS[info.ri%10]:'';
+        const rowHl=info?' ticket-row-hl '+colorClass:'';
+        const cards=SUITS.map(s=>{
+          const empty=!norm(t[s]);
+          if(empty) return cardHTML(t[s],s,false,true);
+          const isMatched=info&&info.matchedSuits[s];
+          return cardHTML(t[s],s,isMatched,false);
+        }).join('');
+        return '<div class="ticket-row'+rowHl+'"><span class="tnum">'+(ti+1)+'</span><div class="tcards">'+cards+'</div></div>';
+      }).join('');
+      const matchBadges=matches.map(m=>{
+        const c=RCOLORS[m.ri%10];
+        return '<span class="match-badge b'+m.score+' '+c+'" style="background:var(--rc);color:#000">#'+(m.ri+1)+' '+m.score+'/4 '+m.type+'</span>';
+      }).join(' ');
+      return '<div class="srch-result-group" style="border-color:var(--accent'+(count>=3?'':count>=2?'2':'')+')">'
+        +'<div class="grp-header"><span class="dnum">'+(b.drawNum||'?')+'</span>'+imp
+        +'<span class="ddate">'+(b.date||'')+'</span>'
+        +'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-right:auto">'+matchBadges
+        +'<span style="font-size:.7rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:2px 8px;font-weight:700">'+count+' תוצאות</span></div></div>'
+        +rows+'</div>';
+    }).join('');
+  }
+}
+
+
+// ===== FORECAST =====
+let fcRows = 4;
+let lastForecast = [];
+let fcActiveFilter = 'all';
+
+function addFcRow(){ if(fcRows<10){fcRows++;buildFcInputs();} }
+function triggerFcImg(){ document.getElementById('fc-img-upload').click(); }
+
+async function handleFcImage(input){
+  const file = input.files[0]; if(!file) return;
+  const st = document.getElementById('fc-img-status');
+  st.textContent = '⏳ מזהה...'; st.style.color='var(--accent2)';
+  const base64 = await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file);});
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:base64}},{type:'text',text:'זוהי תמונה של תוצאות הגרלת צ\u05D0נס. כל שורה היא 4 קלפים בסדר ♠♥♦♣. ערכים: 7 8 9 10 J Q K A. החזר JSON בלבד: {"results":[{"spade":"K","heart":"Q","diamond":"7","club":"7"}]}'}]}]})});
+    const data = await response.json();
+    const parsed = JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    if(parsed.results&&parsed.results.length>0){
+      fcRows=parsed.results.length;
+      const vals=parsed.results.map(r=>({sp:(r.spade||'').toUpperCase(),he:(r.heart||'').toUpperCase(),di:(r.diamond||'').toUpperCase(),cl:(r.club||'').toUpperCase()}));
+      buildFcInputs(vals);
+      st.textContent='✓ זוהו '+parsed.results.length+' תוצאות'; st.style.color='var(--green)';
+    }
+  } catch(e){ st.textContent='❌ '+e.message; st.style.color='var(--red)'; }
+  input.value='';
+}
+
+function buildFcInputs(savedVals){
+  const c = document.getElementById('fc-inputs'); if(!c) return;
+  if(!savedVals){
+    const ex=[...c.querySelectorAll('.fc-input-row')];
+    savedVals=ex.map(r=>({sp:r.querySelector('.fc-sp')?r.querySelector('.fc-sp').value:'',he:r.querySelector('.fc-he')?r.querySelector('.fc-he').value:'',di:r.querySelector('.fc-di')?r.querySelector('.fc-di').value:'',cl:r.querySelector('.fc-cl')?r.querySelector('.fc-cl').value:''}));
+  }
+  let h='';
+  for(let i=0;i<fcRows;i++){
+    const v=savedVals[i]||{sp:'',he:'',di:'',cl:''};
+    h+='<div class="fc-input-row"><span style="font-size:.7rem;color:var(--text2);font-family:monospace;width:18px">'+(i+1)+'</span>'
+      +'<span class="sl b">♠</span><input type="text" class="cvi fc-sp" placeholder="?" maxlength="2" value="'+(v.sp||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl r">♥</span><input type="text" class="cvi fc-he" placeholder="?" maxlength="2" value="'+(v.he||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl r">♦</span><input type="text" class="cvi fc-di" placeholder="?" maxlength="2" value="'+(v.di||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +'<span class="sl b">♣</span><input type="text" class="cvi fc-cl" placeholder="?" maxlength="2" value="'+(v.cl||'')+'" oninput="this.value=this.value.toUpperCase()">'
+      +(fcRows>1?'<button class="btn btn-d btn-sm" onclick="removeFcRow('+i+')">✕</button>':'')+'</div>';
+  }
+  c.innerHTML=h;
+}
+
+function removeFcRow(idx){
+  const rows=[...document.querySelectorAll('.fc-input-row')];
+  const vals=rows.map(r=>({sp:r.querySelector('.fc-sp').value,he:r.querySelector('.fc-he').value,di:r.querySelector('.fc-di').value,cl:r.querySelector('.fc-cl').value}));
+  vals.splice(idx,1); fcRows--;
+  buildFcInputs(vals);
+}
+
+function runForecast(){
+  const rows=[...document.querySelectorAll('.fc-input-row')];
+  const results=rows.map((r,i)=>({
+    spade:norm(r.querySelector('.fc-sp').value),heart:norm(r.querySelector('.fc-he').value),
+    diamond:norm(r.querySelector('.fc-di').value),club:norm(r.querySelector('.fc-cl').value),
+    num:'#'+(i+1)
+  })).filter(r=>SUITS.some(s=>r[s]));
+  if(!results.length){document.getElementById('forecast-results').innerHTML='<div class="empty-state">הזן לפחות תוצאה אחת.</div>';return;}
+
+  function mhFull(ticket,res){
+    const rv=SUITS.map(s=>res[s]); const tvs=SUITS.map(s=>norm(ticket[s]));
+    const rvr=[...rv].reverse();
+    const mf=tvs.filter((v,i)=>v&&v===rv[i]).length;
+    const mr=tvs.filter((v,i)=>v&&v===rvr[i]).length;
+    const usedR=mf>=mr?rv:rvr;
+    return {score:Math.max(mf,mr),dir:mf>=mr?'ישר':'הפוך',matched:SUITS.filter((s,i)=>tvs[i]&&tvs[i]===usedR[i])};
+  }
+
+  function vertFull(tickets,res){
+    if(tickets.length<4) return {score:0,col:null,rows:[],dir:'ישר'};
+    const rv=SUITS.map(s=>res[s]); const rvr=[...rv].reverse();
+    let best=0,col=null,vrows=[],dir='ישר';
+    SUITS.forEach(suit=>{
+      const colV=tickets.slice(0,4).map(t=>norm(t[suit]));
+      const mf=colV.filter((v,i)=>v&&v===rv[i]).length;
+      const mr=colV.filter((v,i)=>v&&v===rvr[i]).length;
+      if(Math.max(mf,mr)>best){
+        best=Math.max(mf,mr); col=suit;
+        const used=mf>=mr?rv:rvr; dir=mf>=mr?'ישר':'הפוך';
+        vrows=colV.map((v,i)=>v&&v===used[i]?i:-1).filter(i=>i>=0);
+      }
+    });
+    return {score:best,col,rows:vrows,dir};
+  }
+
+  const suggestions={};
+  const addSug=(cand,reason,score,rule,bDrawNum,bDate,tickets)=>{
+    if(!cand||cand.trim()==='   ') return;
+    if(!suggestions[cand]) suggestions[cand]={score:0,reasons:[],tickets:tickets||[]};
+    suggestions[cand].score+=score;
+    suggestions[cand].reasons.push({text:reason,rule,bDrawNum,bDate});
+  };
+
+  allBlocks().forEach(b=>{
+    const blockHits=[];
+    results.forEach((res,ri)=>{
+      let bestH=0,bestHTi=-1,bestHDir='';
+      b.tickets.forEach((t,ti)=>{
+        const {score,dir}=mhFull(t,res);
+        if(score>=3&&score>bestH){bestH=score;bestHTi=ti;bestHDir=dir;}
+      });
+      const vr=vertFull(b.tickets,res);
+      if(bestH>=3){
+        blockHits.push({res,ri,type:'h',ti:bestHTi,score:bestH,dir:bestHDir});
+        // Rule 1: partner tickets
+        b.tickets.forEach((pt,pti)=>{
+          if(pti!==bestHTi){
+            const cand=SUITS.map(s=>norm(pt[s])).join(' ');
+            const partnerCards=SUITS.map(s=>pt[s]);
+            addSug(cand,`כלל 1: זוג עם ${res.num} (${bestH}/4 ${bestHDir}) בהגרלה ${b.drawNum||'?'}`,bestH,'1',b.drawNum,b.date,partnerCards);
+          }
+        });
+      }
+      if(vr.score>=3){
+        blockHits.push({res,ri,type:'v',col:vr.col,rows:vr.rows,score:vr.score,dir:vr.dir});
+        // Rule 2: tickets in matched rows
+        vr.rows.forEach(ti=>{
+          const t=b.tickets[ti];
+          const cand=SUITS.map(s=>norm(t[s])).join(' ');
+          addSug(cand,`כלל 2: מאונך ${vr.score}/4 ${vr.dir} ${SI[vr.col]} (${res.num}) בהגרלה ${b.drawNum||'?'}`,vr.score,'2',b.drawNum,b.date,SUITS.map(s=>t[s]));
+        });
+        // Rule 2b: vertical column sequence
+        if(b.tickets.length>=4){
+          const colSeq=b.tickets.slice(0,4).map(t=>norm(t[vr.col]));
+          // suggest each other ticket in the block too
+        }
+      }
+    });
+    // Rule 3: if block has any hit, other tickets are candidates
+    if(blockHits.length>=1){
+      const hitTis=new Set(blockHits.filter(h=>h.type==='h').map(h=>h.ti));
+      b.tickets.forEach((t,ti)=>{
+        if(!hitTis.has(ti)){
+          const cand=SUITS.map(s=>norm(t[s])).join(' ');
+          addSug(cand,`כלל 3: בלוק ${b.drawNum||'?'} (${blockHits.length} התאמות)`,1,'3',b.drawNum,b.date,SUITS.map(s=>t[s]));
+        }
+      });
+    }
+  });
+
+  lastForecast=Object.entries(suggestions).sort((a,b)=>b[1].score-a[1].score);
+  document.getElementById('fc-count').textContent=lastForecast.length+' מועמדים';
+  fcFilter(fcActiveFilter);
+}
+
+function fcFilter(rule, btn){
+  fcActiveFilter=rule;
+  document.querySelectorAll('#page-forecast .vt-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else {
+    const el=document.getElementById('fc-filter-'+rule);
+    if(el) el.classList.add('active');
+    else document.getElementById('fc-filter-all').classList.add('active');
+  }
+
+  const filtered=rule==='all'?lastForecast:lastForecast.filter(([_,d])=>d.reasons.some(r=>r.rule===rule));
+  const top=filtered.slice(0,20);
+
+  if(!top.length){document.getElementById('forecast-results').innerHTML='<div class="empty-state">אין תוצאות.</div>';return;}
+
+  const RCOLS=['#e8c84a','#5ab4ff','#50fa7b','#ff79c6','#ffb86c','#bd93f9','#e8c84a','#5ab4ff','#50fa7b','#ff79c6'];
+  const RULE_LABELS={'1':'כלל 1 – זוג','2':'כלל 2 – מאונך','3':'כלל 3 – בלוק'};
+
+  document.getElementById('forecast-results').innerHTML=top.map(([cand,data],idx)=>{
+    const parts=cand.split(' ');
+    const cardsSuits=['spade','heart','diamond','club'];
+    const cardsHTML=parts.map((v,i)=>cardHTML(v,cardsSuits[i],false,!v)).join('');
+
+    // Dedupe reasons
+    const seen=new Set(); 
+    const deduped=data.reasons.filter(r=>{const k=r.text;if(seen.has(k))return false;seen.add(k);return true;});
+    
+    const reasonsHTML=deduped.slice(0,5).map(r=>{
+      const ruleNum=r.rule;
+      const col=RCOLS[parseInt(ruleNum)-1]||'var(--accent)';
+      return '<div class="fc-reason r'+ruleNum+'" style="border-right-color:'+col+'"><span style="color:'+col+';font-weight:700">'+(RULE_LABELS[ruleNum]||'')+'</span> · '+r.text.replace(/כלל \d: /,'')+'</div>';
+    }).join('');
+
+    const medalEmoji=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':''+(idx+1)+'.';
+
+    return '<div class="fc-card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="fc-rank">'+medalEmoji+'</span><div class="tcards">'+cardsHTML+'</div><span class="fc-score">ניקוד '+data.score.toFixed(1)+'</span></div>'+reasonsHTML+'</div>';
+  }).join('');
+}
+
+
+// ===== DATE SEARCH =====
+function runDateSearch(){
+  const day = document.getElementById('ds-day').value.trim();
+  const month = document.getElementById('ds-month').value.trim();
+  const year = document.getElementById('ds-year').value.trim();
+
+  if(!day && !month && !year){
+    document.getElementById('date-search-results').innerHTML='<div class="empty-state">הזן לפחות ערך אחד.</div>';
+    return;
+  }
+
+  const results = allBlocks().filter(b=>{
+    const date = (b.date||'').trim(); // format: DD/MM or DD/MM/YY
+    if(!date) return false;
+    const parts = date.split('/');
+    const bDay = parts[0] ? parts[0].replace(/^0/,'') : '';
+    const bMonth = parts[1] ? parts[1].replace(/^0/,'') : '';
+    const bYear = parts[2] ? parts[2].replace(/^0/,'') : '';
+
+    if(day && bDay !== day.replace(/^0/,'')) return false;
+    if(month && bMonth !== month.replace(/^0/,'')) return false;
+    if(year && bYear !== year.replace(/^0/,'')) return false;
+    return true;
+  });
+
+  document.getElementById('ds-count').textContent = results.length ? results.length+' בלוקים' : 'לא נמצאו';
+
+  if(!results.length){
+    document.getElementById('date-search-results').innerHTML='<div class="empty-state">לא נמצאו בלוקים.</div>';
+    return;
+  }
+
+  document.getElementById('date-search-results').innerHTML = results.map(b=>{
+    const src = b.source||(b._imp?'ממחברת':'');
+    const imp = src?'<span class="imp-badge">'+src+'</span>':'';
+    const rows = b.tickets.map((t,ti)=>
+      '<div class="ticket-row"><span class="tnum">'+(ti+1)+'</span><div class="tcards">'+ticketHTML(t,null)+'</div></div>'
+    ).join('');
+    return '<div class="block-card"><div class="block-header"><span class="dnum">'+b.drawNum+'</span>'+imp+'<span class="ddate">'+(b.date||'')+'</span></div>'+rows+'</div>';
+  }).join('');
+}
+
+function clearDateSearch(){
+  document.getElementById('ds-day').value='';
+  document.getElementById('ds-month').value='';
+  document.getElementById('ds-year').value='';
+  document.getElementById('ds-count').textContent='';
+  document.getElementById('date-search-results').innerHTML='';
+}
+
+</script>
+</body>
+</html>
